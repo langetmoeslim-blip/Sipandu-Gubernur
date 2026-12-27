@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#2E7D4F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="SiGub Agenda">
-  <title>SiGub — Pelacak Agenda Kegiatan Gubernur</title>
+  <meta name="apple-mobile-web-app-title" content="SIPANDU GUBERNUR">
+  <title>SIPANDU GUBERNUR — Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur</title>
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="">
 
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,6 +48,9 @@
   <!-- html2pdf.js CDN untuk Unduh PDF Langsung -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
+  <!-- SheetJS (xlsx) CDN untuk Ekspor Excel (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
   <!-- PWA Dynamic Manifest Link (populated via JS Data URI) -->
   <link id="pwa-manifest" rel="manifest" href="">
 
@@ -81,17 +85,114 @@
 </head>
 <body class="bg-[#F4F7F6] text-gray-900 antialiased selection:bg-[#E8F5EE] selection:text-[#2E7D4F]">
 
+  <!-- ==================== LOGO VECTOR SPRITE (LAMBANG KALIMANTAN TIMUR) ==================== -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <path id="kaltim-top-arc" d="M 66 86 Q 120 62 174 86" />
+      <path id="kaltim-bot-arc" d="M 62 199 Q 120 220 178 199" />
+      <symbol id="logo-sipandu" viewBox="0 0 240 260">
+        <!-- Perisai Hijau Utama -->
+        <path d="M 120 8 C 92 8 68 18 58 29 C 52 44 40 50 26 54 C 22 126 30 187 120 252 C 210 187 218 126 214 54 C 200 50 188 44 182 29 C 172 18 148 8 120 8 Z"
+              fill="#00A850" stroke="#0A0A0A" stroke-width="5" stroke-linejoin="round" />
+
+        <!-- Bintang Kuning Lima Sudut -->
+        <polygon points="120,14 125.5,27 140,27 128.5,35.5 133,49 120,40.5 107,49 111.5,35.5 100,27 114.5,27"
+                 fill="#FFE600" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round" />
+
+        <!-- Pita Kuning Atas (Ujung Kiri & Kanan) -->
+        <path d="M 59 77 C 44 83 32 91 22 100 L 42 100 L 38 119 C 50 109 62 103 74 99 Z"
+              fill="#FFE600" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M 181 77 C 196 83 208 91 218 100 L 198 100 L 202 119 C 190 109 178 103 166 99 Z"
+              fill="#FFE600" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round" />
+
+        <!-- Bingkai Tali Pilin Pita Atas -->
+        <path d="M 55 75 Q 120 46 185 75 L 172 100 Q 120 75 68 100 Z"
+              fill="#FFE600" stroke="#0A0A0A" stroke-width="3" stroke-linejoin="round" />
+        <path d="M 60 72 Q 120 46 180 72" fill="none" stroke="#0A0A0A" stroke-width="5" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.7" />
+        <path d="M 69 96 Q 120 73 171 96" fill="none" stroke="#0A0A0A" stroke-width="4.5" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.7" />
+        <path d="M 61 76 Q 120 52 179 76 L 170 94 Q 120 71 70 94 Z"
+              fill="#FFE600" stroke="#0A0A0A" stroke-width="2" stroke-linejoin="round" />
+
+        <!-- Teks KALIMANTAN - TIMUR -->
+        <text fill="#0A0A0A" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11.2" font-weight="900" letter-spacing="0.4" text-anchor="middle">
+          <textPath href="#kaltim-top-arc" startOffset="50%">KALIMANTAN - TIMUR</textPath>
+        </text>
+
+        <!-- Senjata Bersilang (Sumpit & Mandau) -->
+        <g stroke="#0A0A0A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+          <!-- Tombak/Sumpit Kanan-Atas ke Kiri-Bawah -->
+          <polygon points="147,94 140,104 144,107 148,103" fill="#FFFFFF" />
+          <line x1="143" y1="104" x2="86" y2="184" stroke="#0A0A0A" stroke-width="5.5" />
+          <line x1="143" y1="104" x2="86" y2="184" stroke="#FFFFFF" stroke-width="2.5" />
+
+          <!-- Mandau Kiri-Atas ke Kanan-Bawah -->
+          <polygon points="93,94 100,104 96,107 92,103" fill="#FFFFFF" />
+          <line x1="97" y1="104" x2="146" y2="173" stroke="#0A0A0A" stroke-width="5.5" />
+          <line x1="97" y1="104" x2="146" y2="173" stroke="#FFFFFF" stroke-width="2.5" />
+          <!-- Gagang Mandau -->
+          <path d="M 136 164 L 146 158 L 154 170 L 160 176 L 152 184 L 146 188 L 141 185 L 146 177 Z" fill="#FFFFFF" />
+          <line x1="138" y1="167" x2="148" y2="161" stroke="#0A0A0A" stroke-width="2" />
+          <line x1="140" y1="171" x2="150" y2="165" stroke="#0A0A0A" stroke-width="2" />
+        </g>
+
+        <!-- Rangkaian Kapas / Butir Putih (Kiri) -->
+        <g fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2.2">
+          <ellipse cx="86" cy="105" rx="6" ry="4" transform="rotate(-35 86 105)" />
+          <ellipse cx="77" cy="116" rx="6.5" ry="4.2" transform="rotate(-55 77 116)" />
+          <ellipse cx="72" cy="129" rx="6.5" ry="4.2" transform="rotate(-75 72 129)" />
+          <ellipse cx="72" cy="143" rx="6.5" ry="4.2" transform="rotate(-95 72 143)" />
+          <ellipse cx="77" cy="156" rx="6.5" ry="4.2" transform="rotate(-118 77 156)" />
+          <ellipse cx="85" cy="168" rx="6.5" ry="4.2" transform="rotate(-135 85 168)" />
+          <ellipse cx="96" cy="177" rx="6.5" ry="4.2" transform="rotate(-150 96 177)" />
+          <ellipse cx="108" cy="183" rx="6.5" ry="4.5" transform="rotate(-165 108 183)" />
+        </g>
+
+        <!-- Rangkaian Padi Kuning (Kanan) -->
+        <g fill="#FFE600" stroke="#0A0A0A" stroke-width="2.2">
+          <ellipse cx="154" cy="105" rx="6" ry="4" transform="rotate(35 154 105)" />
+          <ellipse cx="163" cy="116" rx="6.5" ry="4.2" transform="rotate(55 163 116)" />
+          <ellipse cx="168" cy="129" rx="6.5" ry="4.2" transform="rotate(75 168 129)" />
+          <ellipse cx="168" cy="143" rx="6.5" ry="4.2" transform="rotate(95 168 143)" />
+          <ellipse cx="163" cy="156" rx="6.5" ry="4.2" transform="rotate(118 163 156)" />
+          <ellipse cx="155" cy="168" rx="6.5" ry="4.2" transform="rotate(135 155 168)" />
+          <ellipse cx="144" cy="177" rx="6.5" ry="4.2" transform="rotate(150 144 177)" />
+          <ellipse cx="132" cy="183" rx="6.5" ry="4.5" transform="rotate(165 132 183)" />
+          <!-- Butir Tengah Bawah -->
+          <path d="M 120 175 C 125 182 126 190 120 192 C 114 190 115 182 120 175 Z" />
+        </g>
+
+        <!-- Perisai Tengah (Telawang Dayak Merah-Kuning) -->
+        <g stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round">
+          <!-- Kiri Merah -->
+          <path d="M 120 92 L 101 108 L 101 155 L 120 171 Z" fill="#F61313" />
+          <!-- Kanan Kuning -->
+          <path d="M 120 92 L 139 108 L 139 155 L 120 171 Z" fill="#FFE600" />
+          <!-- Ornamen Ukiran -->
+          <path d="M 103 114 Q 112 120 116 132 M 103 128 Q 112 135 117 147 M 104 142 Q 111 150 116 161" fill="none" stroke="#0A0A0A" stroke-width="2" />
+          <path d="M 135 111 C 126 116 125 130 135 133 M 126 105 C 122 118 124 136 135 148 M 123 144 C 126 150 131 152 136 150" fill="none" stroke="#0A0A0A" stroke-width="2" />
+        </g>
+
+        <!-- Pita Putih Bawah (ruhui - rahayu) -->
+        <path d="M 55 181 C 44 182 42 197 53 203 C 83 221 157 221 187 203 C 198 197 196 182 185 181 C 176 181 174 190 166 194 C 140 207 100 207 74 194 C 66 190 64 181 55 181 Z"
+              fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3" stroke-linejoin="round" />
+        <text fill="#0A0A0A" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1" text-anchor="middle">
+          <textPath href="#kaltim-bot-arc" startOffset="50%">ruhui - rahayu</textPath>
+        </text>
+      </symbol>
+    </defs>
+  </svg>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none no-print"></div>
 
   <!-- ==================== PWA INSTALL BANNER ==================== -->
   <div id="pwa-install-banner" class="hidden fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-[#063B36] text-white p-4 rounded-2xl shadow-xl border border-emerald-700/40 max-w-sm w-[calc(100%-2rem)] fade-in no-print">
     <div class="flex items-start gap-3">
-      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0 text-emerald-300">
-        <i data-lucide="smartphone" class="w-5 h-5"></i>
+      <div class="w-11 h-11 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0">
+        <svg class="w-full h-full"><use href="#logo-sipandu"></use></svg>
       </div>
       <div class="flex-1">
-        <h4 class="font-bold text-sm">Install Aplikasi SiGub</h4>
+        <h4 class="font-bold text-sm">Install SIPANDU GUBERNUR</h4>
         <p class="text-xs text-emerald-100/80 mt-0.5">Pasang di layar utama HP/Desktop untuk akses cepat &amp; mode offline.</p>
         <div class="flex items-center gap-2 mt-3">
           <button id="btn-pwa-install" class="px-3 py-1.5 rounded-xl bg-[#2E7D4F] hover:bg-emerald-600 text-xs font-semibold text-white transition">Install Sekarang</button>
@@ -106,11 +207,11 @@
     <div class="w-full max-w-md bg-white rounded-3xl shadow-card border border-slate-100 p-6 sm:p-8 fade-in">
       <!-- Brand Header -->
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-[#2E7D4F] text-white flex items-center justify-center shadow-lg shadow-emerald-900/15 mb-3">
-          <i data-lucide="calendar-check-2" class="w-7 h-7"></i>
+        <div class="w-20 h-20 mb-3 flex items-center justify-center drop-shadow-sm">
+          <svg class="w-full h-full" aria-label="Logo Provinsi Kalimantan Timur"><use href="#logo-sipandu"></use></svg>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">SiGub Agenda</h1>
-        <p class="text-xs text-gray-500 mt-1">Pelacak Agenda Kegiatan Gubernur &bull; Dalam &amp; Luar Daerah</p>
+        <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">SIPANDU GUBERNUR</h1>
+        <p class="text-xs text-gray-500 mt-1 leading-relaxed max-w-xs">Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur</p>
       </div>
 
       <!-- Mode Preview Badge -->
@@ -158,7 +259,7 @@
       </form>
 
       <div class="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-gray-400">
-        Biro Administrasi Pimpinan &amp; Protokol Setda Provinsi
+        Pemerintah Provinsi Kalimantan Timur &bull; Biro Administrasi Pimpinan
       </div>
     </div>
   </div>
@@ -169,13 +270,13 @@
     <!-- DESKTOP SIDEBAR -->
     <aside class="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-white border-r border-slate-100 z-30 no-print">
       <!-- Logo -->
-      <div class="h-20 flex items-center gap-3 px-6">
-        <div class="w-10 h-10 rounded-xl bg-[#2E7D4F] text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+      <div class="h-20 flex items-center gap-2.5 px-4 border-b border-slate-50">
+        <div class="w-11 h-11 flex items-center justify-center shrink-0">
+          <svg class="w-full h-full" aria-label="Logo SIPANDU GUBERNUR"><use href="#logo-sipandu"></use></svg>
         </div>
-        <div>
-          <div class="font-extrabold text-lg tracking-tight text-gray-900 leading-none">SiGub</div>
-          <div class="text-[11px] text-gray-400 mt-0.5">Agenda Protokol</div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm tracking-tight text-gray-900 leading-tight truncate">SIPANDU GUBERNUR</div>
+          <div class="text-[10px] font-medium text-[#2E7D4F] mt-0.5 truncate">Kendali Agenda &amp; Kegiatan</div>
         </div>
       </div>
 
@@ -223,16 +324,19 @@
     </aside>
 
     <!-- MAIN CONTENT WRAPPER -->
-    <div class="flex-1 lg:pl-60 flex flex-col min-h-screen pb-20 lg:pb-6">
+    <div class="flex-1 min-w-0 lg:pl-60 flex flex-col min-h-screen pb-20 lg:pb-6">
 
       <!-- TOPBAR -->
-      <header class="sticky top-0 z-20 h-16 lg:h-20 bg-[#F4F7F6]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-3 border-b border-slate-200/50 no-print">
+      <header class="sticky top-0 z-20 h-16 lg:h-20 bg-[#F4F7F6]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-200/50 no-print">
         <!-- Mobile Logo -->
-        <div class="flex items-center gap-2.5 lg:hidden">
-          <div class="w-9 h-9 rounded-xl bg-[#2E7D4F] text-white flex items-center justify-center">
-            <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+        <div class="flex items-center gap-2 lg:hidden min-w-0">
+          <div class="w-9 h-9 flex items-center justify-center shrink-0">
+            <svg class="w-full h-full" aria-label="Logo SIPANDU GUBERNUR"><use href="#logo-sipandu"></use></svg>
           </div>
-          <span class="font-extrabold text-base text-gray-900">SiGub</span>
+          <div class="min-w-0 leading-tight">
+            <div class="font-extrabold text-xs sm:text-sm text-gray-900 truncate">SIPANDU GUBERNUR</div>
+            <div class="text-[9px] text-[#2E7D4F] font-semibold truncate">Kalimantan Timur</div>
+          </div>
         </div>
 
         <!-- Global Search Bar (Pill) -->
@@ -243,10 +347,10 @@
         </div>
 
         <!-- Global Month Selector (Berlaku untuk Semua Menu) -->
-        <div class="flex items-center relative shrink-0">
+        <div class="flex items-center relative shrink-0 max-w-[140px] sm:max-w-none">
           <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-3 pointer-events-none"></i>
           <select id="global-month-filter" onchange="handleGlobalMonthChange(this.value)" aria-label="Pilih Bulan"
-            class="pl-8 pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none">
+            class="w-full pl-8 pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
             <option value="ALL">Semua Bulan</option>
           </select>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 pointer-events-none"></i>
@@ -296,7 +400,7 @@
                   <div>
                     <p id="greeting-time" class="text-xs font-semibold text-[#2E7D4F] uppercase tracking-wider">Selamat Datang</p>
                     <h2 id="hero-user-name" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mt-0.5">Admin Protokol</h2>
-                    <p class="text-xs text-gray-500 mt-1">Pantau kesiapan, kehadiran, dan dokumentasi agenda Gubernur secara real-time.</p>
+                    <p class="text-xs text-gray-500 mt-1">Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur secara real-time.</p>
                   </div>
                   <div class="flex items-center gap-3 bg-white/80 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white shadow-soft shrink-0">
                     <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
@@ -603,7 +707,7 @@
                     <th class="py-3.5 px-4">Tanggal &amp; Jam</th>
                     <th class="py-3.5 px-4">Kegiatan &amp; Lokasi</th>
                     <th class="py-3.5 px-4">Staff Petugas</th>
-                    <th id="th-luar-extra" class="py-3.5 px-4 hidden">Transportasi &amp; Tempuh</th>
+                    <th id="th-luar-extra" class="py-3.5 px-4 hidden">Transportasi &amp; Titik Kumpul</th>
                     <th class="py-3.5 px-4">Kesiapan</th>
                     <th class="py-3.5 px-4">Kehadiran</th>
                     <th class="py-3.5 px-4 text-center">Foto</th>
@@ -674,7 +778,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 class="text-xl font-extrabold text-gray-900">Laporan Kegiatan &amp; Penugasan</h2>
-                <p class="text-xs text-gray-500">Lembar laporan dipisah masing-masing dengan Kop Surat &amp; TTD Pimpinan</p>
+                <p class="text-xs text-gray-500">Lembar laporan terpisah untuk Rekapitulasi Kegiatan Gubernur dan Rekapitulasi Penugasan Pegawai</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="openReportPreviewModal(activeReportTab)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#2E7D4F] text-xs font-bold transition">
@@ -684,6 +788,10 @@
                 <button id="btn-download-pdf" onclick="downloadReportPDF(activeReportTab)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold shadow-sm transition">
                   <i data-lucide="file-down" class="w-4 h-4"></i>
                   <span>Unduh PDF</span>
+                </button>
+                <button id="btn-export-excel" onclick="exportReportExcel(activeReportTab)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                  <span>Ekspor Excel</span>
                 </button>
               </div>
             </div>
@@ -703,11 +811,8 @@
 
           <!-- LEMBAR 1: REKAPITULASI KEGIATAN GUBERNUR -->
           <div id="report-sheet-kegiatan" class="bg-white rounded-2xl border border-slate-100 shadow-soft p-6 sm:p-8 print-full space-y-6">
-            <!-- Kop Surat -->
-            <div id="kop-kegiatan"></div>
-
             <!-- Judul Laporan -->
-            <div class="text-center space-y-1">
+            <div class="text-center space-y-1 pb-3 border-b border-slate-200">
               <h3 class="text-base sm:text-lg font-extrabold text-gray-900 tracking-wide uppercase">LAPORAN REKAPITULASI KEGIATAN GUBERNUR</h3>
               <p class="text-xs text-gray-600">Periode: <span id="report-period-label" class="font-bold text-gray-900">Semua Bulan</span></p>
             </div>
@@ -726,23 +831,18 @@
                     <th class="py-2.5 px-3">Staff Petugas</th>
                     <th class="py-2.5 px-3">Kesiapan</th>
                     <th class="py-2.5 px-3">Kehadiran</th>
+                    <th class="py-2.5 px-3">Pejabat Hadir / Mewakili</th>
                   </tr>
                 </thead>
                 <tbody id="report-table-body" class="divide-y divide-slate-200"></tbody>
               </table>
             </div>
-
-            <!-- TTD Pimpinan -->
-            <div id="ttd-kegiatan" class="pt-6"></div>
           </div>
 
           <!-- LEMBAR 2: REKAPITULASI PENUGASAN PEGAWAI -->
           <div id="report-sheet-pegawai" class="hidden bg-white rounded-2xl border border-slate-100 shadow-soft p-6 sm:p-8 print-full space-y-6">
-            <!-- Kop Surat -->
-            <div id="kop-pegawai"></div>
-
             <!-- Judul Laporan -->
-            <div class="text-center space-y-1">
+            <div class="text-center space-y-1 pb-3 border-b border-slate-200">
               <h3 class="text-base sm:text-lg font-extrabold text-gray-900 tracking-wide uppercase">LAPORAN REKAPITULASI PENUGASAN PEGAWAI</h3>
               <p class="text-xs text-gray-600">Periode: <span id="report-pegawai-period" class="font-bold text-gray-900">Semua Bulan</span></p>
             </div>
@@ -757,15 +857,13 @@
                     <th class="py-2.5 px-3 text-center">Dalam Daerah</th>
                     <th class="py-2.5 px-3 text-center">Luar Daerah</th>
                     <th class="py-2.5 px-3 text-center">Total Tugas</th>
+                    <th class="py-2.5 px-3 text-right report-action-col no-print">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="report-pegawai-body" class="divide-y divide-slate-200"></tbody>
                 <tfoot id="report-pegawai-foot" class="bg-slate-50/90 border-t-2 border-slate-300 font-bold text-gray-900"></tfoot>
               </table>
             </div>
-
-            <!-- TTD Pimpinan -->
-            <div id="ttd-pegawai" class="pt-6"></div>
           </div>
         </section>
 
@@ -778,8 +876,8 @@
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E8F5EE] text-[#2E7D4F]">Master Data</span>
                   <span id="pegawai-count-badge" class="text-xs text-gray-500">0 pegawai</span>
                 </div>
-                <h2 class="text-xl font-extrabold text-gray-900 mt-1">Master Data Pegawai (Nama &amp; NIP)</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Digunakan sebagai pilihan otomatis Staff Petugas saat input agenda dan rekap penugasan laporan</p>
+                <h2 class="text-xl font-extrabold text-gray-900 mt-1">Master Pegawai (Nama, NIP &amp; Jabatan)</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Data pegawai otomatis muncul pada pilihan Staff Petugas dan direkap pada laporan penugasan</p>
               </div>
               <button onclick="openPegawaiModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold shadow-sm transition">
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -790,7 +888,7 @@
             <div class="mt-4 pt-4 border-t border-slate-100">
               <div class="relative max-w-md">
                 <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="pegawai-search" oninput="renderMasterPegawai()" placeholder="Cari nama pegawai atau NIP..."
+                <input type="text" id="pegawai-search" oninput="renderMasterPegawai()" placeholder="Cari nama pegawai, NIP, atau jabatan..."
                   class="w-full pl-10 pr-3 py-2 rounded-xl bg-[#F1F5F4] text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
               </div>
             </div>
@@ -798,10 +896,10 @@
 
           <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden">
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
+              <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                    <th class="py-3.5 px-4 w-14">No</th>
+                    <th class="py-3.5 px-4 w-12">No</th>
                     <th class="py-3.5 px-4">Nama Pegawai</th>
                     <th class="py-3.5 px-4">NIP</th>
                     <th class="py-3.5 px-4">Jabatan</th>
@@ -809,15 +907,15 @@
                     <th class="py-3.5 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="pegawai-table-body" class="divide-y divide-slate-100"></tbody>
+                <tbody id="pegawai-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 7: MANAJEMEN AKUN & PENGATURAN LAPORAN (ADMIN) ==================== -->
+        <!-- ==================== VIEW 7: MANAJEMEN AKUN (ADMIN) ==================== -->
         <section id="view-master" class="page-view hidden fade-in space-y-5">
-          <!-- Card 1: Manajemen Akun Pengguna -->
+          <!-- Manajemen Akun Pengguna -->
           <div class="bg-white rounded-2xl border border-slate-100 shadow-soft p-5">
             <div class="flex items-center justify-between mb-4">
               <div>
@@ -827,86 +925,6 @@
               <button onclick="openUserModal()" class="px-3.5 py-2 rounded-xl bg-[#2E7D4F] text-white text-xs font-semibold hover:bg-[#22613C] transition">+ Tambah Akun</button>
             </div>
             <div id="master-user-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          </div>
-
-          <!-- Card 2: Pengaturan Kop Surat & TTD Pimpinan -->
-          <div class="bg-white rounded-2xl border border-slate-100 shadow-soft p-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
-              <div>
-                <h3 class="text-base font-bold text-gray-900">Pengaturan Kop Surat &amp; TTD Pimpinan</h3>
-                <p class="text-xs text-gray-500">Otomatis diterapkan pada lembar cetak/PDF Laporan Kegiatan Gubernur dan Penugasan Pegawai</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#E8F5EE] text-[#2E7D4F] self-start sm:self-auto">Format Laporan Resmi</span>
-            </div>
-
-            <form id="form-report-settings" class="space-y-5 text-xs">
-              <!-- Bagian Kop Surat -->
-              <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-3">
-                <div class="font-bold text-gray-800 flex items-center gap-1.5">
-                  <i data-lucide="building-2" class="w-4 h-4 text-[#2E7D4F]"></i>
-                  <span>Kop Surat Instansi</span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label class="block font-semibold text-gray-700 mb-1">Instansi (Baris 1) *</label>
-                    <input type="text" id="set-kop-instansi" required placeholder="Contoh: PEMERINTAH PROVINSI RIAU" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none">
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-gray-700 mb-1">Unit Kerja / Biro (Baris 2) *</label>
-                    <input type="text" id="set-kop-unit" required placeholder="Contoh: SEKRETARIAT DAERAH — BIRO ADMINISTRASI PIMPINAN" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none">
-                  </div>
-                </div>
-                <div>
-                  <label class="block font-semibold text-gray-700 mb-1">Alamat &amp; Kontak (Baris 3)</label>
-                  <input type="text" id="set-kop-alamat" placeholder="Contoh: Jl. Jend. Sudirman No. 460, Pekanbaru • Telp. (0761) 31452" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none">
-                </div>
-                <div>
-                  <label class="block font-semibold text-gray-700 mb-1">Logo Instansi Kop Surat (Opsional)</label>
-                  <div class="flex flex-wrap items-center gap-3">
-                    <img id="set-kop-logo-preview" src="" alt="Logo Kop" class="hidden w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1">
-                    <input type="file" id="set-kop-logo-file" accept="image/*" onchange="handleKopLogoSelect(event)" class="text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#2E7D4F] file:text-white hover:file:bg-[#22613C]">
-                    <button type="button" id="btn-clear-kop-logo" onclick="clearKopLogo()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-semibold hover:bg-rose-100">Hapus Logo</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Bagian TTD Pimpinan -->
-              <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-3">
-                <div class="font-bold text-gray-800 flex items-center gap-1.5">
-                  <i data-lucide="pen-tool" class="w-4 h-4 text-[#2E7D4F]"></i>
-                  <span>Tanda Tangan (TTD) Pimpinan</span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label class="block font-semibold text-gray-700 mb-1">Kota Penandatanganan *</label>
-                    <input type="text" id="set-ttd-kota" required placeholder="Contoh: Pekanbaru" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none">
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-gray-700 mb-1">Jabatan Pimpinan *</label>
-                    <input type="text" id="set-ttd-jabatan" required placeholder="Contoh: Kepala Biro Administrasi Pimpinan" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none">
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-gray-700 mb-1">Nama Lengkap &amp; Gelar Pimpinan *</label>
-                    <input type="text" id="set-ttd-nama" required placeholder="Contoh: H. Ahmad Fauzi, S.STP, M.Si" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none">
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-gray-700 mb-1">Pangkat / Golongan (Opsional)</label>
-                    <input type="text" id="set-ttd-pangkat" placeholder="Contoh: Pembina Utama Muda (IV/c)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none">
-                  </div>
-                  <div class="md:col-span-2">
-                    <label class="block font-semibold text-gray-700 mb-1">NIP Pimpinan *</label>
-                    <input type="text" id="set-ttd-nip" required placeholder="Contoh: 19750817 199803 1 002" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#2E7D4F] focus:outline-none font-mono">
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex justify-end">
-                <button type="submit" id="btn-save-settings" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E7D4F] hover:bg-[#22613C] text-white font-semibold shadow-sm transition">
-                  <i data-lucide="save" class="w-4 h-4"></i>
-                  <span>Simpan Kop &amp; TTD Pimpinan</span>
-                </button>
-              </div>
-            </form>
           </div>
         </section>
 
@@ -950,21 +968,35 @@
           <div id="conflict-warning-text"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-4">
             <label class="block font-semibold text-gray-700 mb-1">Kategori Lokasi *</label>
             <select id="f-kategori" onchange="toggleLuarDaerahFields()" required class="w-full px-3 py-2.5 rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30 font-semibold">
               <option value="Dalam Daerah">Dalam Daerah</option>
               <option value="Luar Daerah">Luar Daerah</option>
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-3">
             <label class="block font-semibold text-gray-700 mb-1">Tanggal *</label>
             <input type="date" id="f-tanggal" onchange="checkScheduleConflict()" required class="w-full px-3 py-2.5 rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
           </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Waktu (WIB) *</label>
-            <input type="time" id="f-waktu" onchange="checkScheduleConflict()" required class="w-full px-3 py-2.5 rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
+          <div class="sm:col-span-5">
+            <label class="block font-semibold text-gray-700 mb-1">Waktu (Jam : Menit &amp; Zona) *</label>
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="f-jam" inputmode="numeric" maxlength="2" required placeholder="09" aria-label="Jam (00-23)"
+                oninput="sanitizeTimeInput(this, 23, false)" onblur="sanitizeTimeInput(this, 23, true)"
+                class="w-14 px-2 py-2.5 text-center font-mono font-bold rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
+              <span class="font-extrabold text-gray-500">:</span>
+              <input type="text" id="f-menit" inputmode="numeric" maxlength="2" required placeholder="00" aria-label="Menit (00-59)"
+                oninput="sanitizeTimeInput(this, 59, false)" onblur="sanitizeTimeInput(this, 59, true)"
+                class="w-14 px-2 py-2.5 text-center font-mono font-bold rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
+              <select id="f-zona" onchange="checkScheduleConflict()" aria-label="Zona Waktu"
+                class="flex-1 min-w-[74px] px-2.5 py-2.5 rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30 font-bold text-[#2E7D4F]">
+                <option value="WIB">WIB</option>
+                <option value="WITA">WITA</option>
+                <option value="WIT">WIT</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -1002,11 +1034,7 @@
           <div class="font-bold text-amber-800 flex items-center gap-1.5">
             <i data-lucide="map-pinned" class="w-4 h-4"></i> Detail Perjalanan Luar Daerah
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Estimasi Waktu Tempuh</label>
-              <input type="text" id="f-tempuh" placeholder="Misal: 2 Jam 30 Menit" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-200 focus:outline-none">
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-gray-700 mb-1">Moda Transportasi</label>
               <select id="f-transport" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-200 focus:outline-none">
@@ -1043,10 +1071,20 @@
           </div>
         </div>
 
-        <!-- Conditional Field: Diwakilkan Oleh -->
-        <div id="diwakilkan-box" class="hidden">
-          <label class="block font-semibold text-gray-700 mb-1">Diwakilkan Oleh (Nama / Jabatan)</label>
-          <input type="text" id="f-diwakilkan" placeholder="Misal: Wakil Gubernur / Sekda Provinsi" class="w-full px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 focus:bg-white focus:outline-none">
+        <!-- Field: Pejabat yang Hadir / Mewakili -->
+        <div id="diwakilkan-box">
+          <label id="lbl-pejabat-hadir" class="block font-semibold text-gray-700 mb-1">Pejabat yang Hadir / Mewakili</label>
+          <input type="text" id="f-diwakilkan" list="pejabat-suggestions" placeholder="Misal: Gubernur / Wakil Gubernur / Sekda Provinsi"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#F1F5F4] border border-transparent focus:border-[#2E7D4F] focus:bg-white focus:outline-none transition">
+          <datalist id="pejabat-suggestions">
+            <option value="Gubernur"></option>
+            <option value="Wakil Gubernur"></option>
+            <option value="Sekretaris Daerah Provinsi"></option>
+            <option value="Asisten I Bidang Pemerintahan"></option>
+            <option value="Asisten II Bidang Perekonomian"></option>
+            <option value="Asisten III Bidang Administrasi Umum"></option>
+            <option value="Staf Ahli Gubernur"></option>
+          </datalist>
         </div>
 
         <!-- Upload Foto Dokumentasi -->
@@ -1132,6 +1170,62 @@
       </div>
       <div class="p-4 sm:p-6 overflow-y-auto flex-1">
         <div id="pdf-preview-body" class="bg-white rounded-xl shadow-md border border-slate-200 p-6 sm:p-8 mx-auto max-w-[960px] space-y-8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RINCIAN PENUGASAN PER PEGAWAI ==================== -->
+  <div id="modal-pegawai-report-detail" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 no-print" onclick="closeModal('modal-pegawai-report-detail')">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl fade-in" onclick="event.stopPropagation()">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-white border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#E8F5EE] text-[#2E7D4F] flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 id="peg-detail-name" class="text-sm sm:text-base font-extrabold text-gray-900 truncate">Nama Pegawai</h4>
+            <p id="peg-detail-meta" class="text-[11px] text-gray-500 truncate">NIP &bull; Jabatan &bull; Periode</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-peg-detail-excel" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Ekspor Excel</span>
+          </button>
+          <button id="btn-peg-detail-pdf" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>Unduh PDF</span>
+          </button>
+          <button type="button" onclick="closeModal('modal-pegawai-report-detail')" class="p-2 rounded-xl hover:bg-slate-100 text-gray-500 transition" title="Tutup">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Konten Rincian Kegiatan Pegawai -->
+      <div id="peg-detail-content" class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5 text-xs">
+        <!-- Ringkasan 3 Kartu -->
+        <div id="peg-detail-summary" class="grid grid-cols-3 gap-3"></div>
+
+        <!-- Daftar Kegiatan yang Diikuti -->
+        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-gray-600 uppercase tracking-wider">
+                  <th class="py-3 px-3 w-10">No</th>
+                  <th class="py-3 px-3">Tanggal &amp; Waktu</th>
+                  <th class="py-3 px-3">Kategori</th>
+                  <th class="py-3 px-3">Nama Kegiatan</th>
+                  <th class="py-3 px-3">Lokasi / Tempat</th>
+                  <th class="py-3 px-3">Kehadiran</th>
+                </tr>
+              </thead>
+              <tbody id="peg-detail-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1296,7 +1390,6 @@
           else if (action === 'deleteOpd') runner.deleteOpd(payload.id);
           else if (action === 'saveUser') runner.saveUser(payload);
           else if (action === 'deleteUser') runner.deleteUser(payload.id);
-          else if (action === 'saveReportSettings') runner.saveReportSettings(payload);
           else reject(new Error('Fungsi backend tidak ditemukan: ' + action));
         } else {
           reject(new Error('GAS_API_URL belum diisi pada konfigurasi Index.html.'));
@@ -1323,21 +1416,7 @@
     let currentStaffList = [];
     let activeReportTab = 'kegiatan';
     let currentPreviewReportType = 'kegiatan';
-    let pendingKopLogoBase64 = null;
-    let pendingKopLogoName = null;
-
-    const DEFAULT_REPORT_SETTINGS = {
-      Kop_Instansi: 'PEMERINTAH PROVINSI RIAU',
-      Kop_Unit: 'SEKRETARIAT DAERAH — BIRO ADMINISTRASI PIMPINAN',
-      Kop_Alamat: 'Jl. Jend. Sudirman No. 460, Pekanbaru • Telp. (0761) 31452 • Laman: riau.go.id',
-      Kop_Logo: '',
-      TTD_Kota: 'Pekanbaru',
-      TTD_Jabatan: 'Kepala Biro Administrasi Pimpinan',
-      TTD_Nama: 'H. Ahmad Fauzi, S.STP, M.Si',
-      TTD_Pangkat: 'Pembina Utama Muda (IV/c)',
-      TTD_NIP: '19750817 199803 1 002'
-    };
-    let reportSettings = { ...DEFAULT_REPORT_SETTINGS };
+    let latestPegawaiRecap = [];
 
     // ==================== DATA DUMMY (MODE PREVIEW) ====================
     const DUMMY_USERS = [
@@ -1374,30 +1453,30 @@
     ];
 
     const DUMMY_AGENDAS = [
-      { ID_Agenda: 'AGD-001', Tanggal: '2027-01-02', Waktu: '08:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Apel Awal Tahun & Rapat Koordinasi Pimpinan OPD', Tempat_Kegiatan: 'Halaman Kantor Gubernur', Petugas_Pengatur: 'Biro Administrasi Pimpinan', Staff_Petugas: 'Andi Pratama, Rina Wijaya', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Apel+Awal+Tahun', Catatan: 'Pakaian PDH Khaki lengkap' },
-      { ID_Agenda: 'AGD-002', Tanggal: '2027-01-04', Waktu: '09:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Paripurna DPRD Pembahasan APBD', Tempat_Kegiatan: 'Gedung DPRD Provinsi', Petugas_Pengatur: 'Bagian Protokol Setda', Staff_Petugas: 'Dedi Kurniawan, Sari Melati', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/0F766E/FFFFFF?text=Paripurna+DPRD', Catatan: 'Naskah sambutan disiapkan Biro Adpim' },
-      { ID_Agenda: 'AGD-003', Tanggal: '2027-01-05', Waktu: '13:00', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Kunjungan Kerja Infrastruktur Jalan Provinsi', Tempat_Kegiatan: 'Kabupaten Timur', Petugas_Pengatur: 'Dinas PUPR & Protokol', Staff_Petugas: 'Hendra Saputra, Eko Prasetyo, Budi Santoso', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '2 Jam 30 Menit', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kediaman Gubernur', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/D97706/FFFFFF?text=Kunker+Infrastruktur', Catatan: 'Rombongan 4 kendaraan dinas' },
-      { ID_Agenda: 'AGD-004', Tanggal: '2027-01-07', Waktu: '10:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Audiensi Asosiasi Pengusaha Daerah (APINDO)', Tempat_Kegiatan: 'Ruang Kerja Gubernur', Petugas_Pengatur: 'Biro Perekonomian', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Diwakilkan', Diwakilkan_Oleh: 'Wakil Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/4F46E5/FFFFFF?text=Audiensi+APINDO', Catatan: 'Pembahasan iklim investasi daerah' },
-      { ID_Agenda: 'AGD-005', Tanggal: '2027-01-08', Waktu: '14:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Peresmian Pusat Layanan Terpadu Satu Pintu', Tempat_Kegiatan: 'Gedung Mal Pelayanan Publik', Petugas_Pengatur: 'DPMPTSP & Protokol', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Peresmian+MPP', Catatan: 'Pengguntingan pita & peninjauan loket' },
-      { ID_Agenda: 'AGD-006', Tanggal: '2027-01-10', Waktu: '08:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Peninjauan Operasi Pasar Murah Pangan', Tempat_Kegiatan: 'Pasar Induk Kota', Petugas_Pengatur: 'Dinas Perdagangan', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/059669/FFFFFF?text=Pasar+Murah', Catatan: 'Stabilisasi harga bahan pokok' },
-      { ID_Agenda: 'AGD-007', Tanggal: '2027-01-11', Waktu: '11:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Evaluasi Penanggulangan Bencana Banjir', Tempat_Kegiatan: 'Posko BPBD Provinsi', Petugas_Pengatur: 'BPBD & Biro Kesra', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/0284C7/FFFFFF?text=Evaluasi+BPBD', Catatan: 'Laporan logistik darurat' },
-      { ID_Agenda: 'AGD-008', Tanggal: '2027-01-13', Waktu: '09:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Penyerahan Bantuan Sosial & Beasiswa Daerah', Tempat_Kegiatan: 'Pendopo Gubernur', Petugas_Pengatur: 'Dinas Sosial & Biro Kesra', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Bansos+%26+Beasiswa', Catatan: 'Penyerahan simbolis kepada 50 penerima' },
-      { ID_Agenda: 'AGD-009', Tanggal: '2027-01-14', Waktu: '15:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Forkopimda Keamanan & Ketertiban Wilayah', Tempat_Kegiatan: 'Ruang Rapat Utama Setda', Petugas_Pengatur: 'Kesbangpol & Protokol', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Tidak Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Dijadwalkan ulang oleh Sekretariat' },
-      { ID_Agenda: 'AGD-010', Tanggal: '2027-01-16', Waktu: '08:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Upacara Hari Kesadaran Nasional Tingkat Provinsi', Tempat_Kegiatan: 'Lapangan Utama Provinsi', Petugas_Pengatur: 'Biro Umum & Protokol', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/15803D/FFFFFF?text=Upacara+HKN', Catatan: 'Inspektur Upacara: Gubernur' },
-      { ID_Agenda: 'AGD-011', Tanggal: '2027-01-18', Waktu: '10:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Koordinasi Pengendalian Inflasi Daerah', Tempat_Kegiatan: 'Ruang Video Conference Setda', Petugas_Pengatur: 'Biro Perekonomian & BPS', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/0D9488/FFFFFF?text=Rakor+Inflasi', Catatan: 'Zoom meeting bersama Kemendagri' },
-      { ID_Agenda: 'AGD-012', Tanggal: '2027-01-19', Waktu: '13:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Penandatanganan MoU Digitalisasi Layanan Publik', Tempat_Kegiatan: 'Hotel Grand Nusantara', Petugas_Pengatur: 'Diskominfo & Biro Hukum', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Diwakilkan', Diwakilkan_Oleh: 'Sekda Provinsi', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/6366F1/FFFFFF?text=MoU+Digitalisasi', Catatan: 'Dihadiri perwakilan perbankan daerah' },
-      { ID_Agenda: 'AGD-013', Tanggal: '2027-01-21', Waktu: '09:00', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Peresmian Rumah Sakit Daerah Regional', Tempat_Kegiatan: 'Kabupaten Barat', Petugas_Pengatur: 'Dinas Kesehatan & Protokol', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '3 Jam', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kantor Gubernur', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/D97706/FFFFFF?text=Peresmian+RSUD', Catatan: 'Penandatanganan prasasti peresmian' },
-      { ID_Agenda: 'AGD-014', Tanggal: '2027-01-22', Waktu: '14:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Dialog Interaktif Bersama Mahasiswa & Pemuda', Tempat_Kegiatan: 'Auditorium Universitas Negeri', Petugas_Pengatur: 'Dispora & Biro Humas', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Konfirmasi materi paparan' },
-      { ID_Agenda: 'AGD-015', Tanggal: '2027-01-24', Waktu: '07:30', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Gerakan Penanaman Pohon & Rehabilitasi Hutan', Tempat_Kegiatan: 'Kawasan Hutan Lindung Utara', Petugas_Pengatur: 'Dinas Kehutanan', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '2 Jam', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Pendopo Gubernur', URL_Foto_Dokumentasi: '', Catatan: 'Pakaian lapangan / PDL' },
-      { ID_Agenda: 'AGD-016', Tanggal: '2027-01-25', Waktu: '10:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Evaluasi Capaian Kinerja Triwulan I', Tempat_Kegiatan: 'Ruang Rapat Gubernur', Petugas_Pengatur: 'Bappeda & Inspektorat', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Seluruh Kepala OPD wajib hadir' },
-      { ID_Agenda: 'AGD-017', Tanggal: '2027-01-26', Waktu: '13:00', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Kunjungan Industri & Kawasan Ekonomi Khusus', Tempat_Kegiatan: 'Kawasan Industri Terpadu', Petugas_Pengatur: 'Dinas Perindustrian', Kesiapan_Acara: 'Belum Dikoordinasikan', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '1 Jam 45 Menit', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kantor Gubernur', URL_Foto_Dokumentasi: '', Catatan: 'Menunggu konfirmasi pengelola KEK' },
-      { ID_Agenda: 'AGD-018', Tanggal: '2027-01-28', Waktu: '09:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Musrenbang Penyusunan RKPD Provinsi', Tempat_Kegiatan: 'Balai Pertemuan Provinsi', Petugas_Pengatur: 'Bappeda & Protokol', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Dihadiri Bupati/Walikota se-Provinsi' },
-      { ID_Agenda: 'AGD-019', Tanggal: '2027-01-29', Waktu: '15:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Persiapan Safari Ramadhan & Hari Besar', Tempat_Kegiatan: 'Ruang Rapat Asisten I', Petugas_Pengatur: 'Biro Kesra & Protokol', Kesiapan_Acara: 'Belum Dikoordinasikan', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Penentuan jadwal kabupaten' },
-      { ID_Agenda: 'AGD-020', Tanggal: '2027-01-30', Waktu: '10:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Konferensi Pers Laporan Kinerja Bulanan Gubernur', Tempat_Kegiatan: 'Media Center Kantor Gubernur', Petugas_Pengatur: 'Biro Administrasi Pimpinan', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Rilis media & infografis siap' },
+      { ID_Agenda: 'AGD-001', Tanggal: '2027-01-02', Waktu: '08:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Apel Awal Tahun & Rapat Koordinasi Pimpinan OPD', Tempat_Kegiatan: 'Halaman Kantor Gubernur', Petugas_Pengatur: 'Biro Administrasi Pimpinan', Staff_Petugas: 'Andi Pratama, Rina Wijaya', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Apel+Awal+Tahun', Catatan: 'Pakaian PDH Khaki lengkap' },
+      { ID_Agenda: 'AGD-002', Tanggal: '2027-01-04', Waktu: '09:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Paripurna DPRD Pembahasan APBD', Tempat_Kegiatan: 'Gedung DPRD Provinsi', Petugas_Pengatur: 'Bagian Protokol Setda', Staff_Petugas: 'Dedi Kurniawan, Sari Melati', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/0F766E/FFFFFF?text=Paripurna+DPRD', Catatan: 'Naskah sambutan disiapkan Biro Adpim' },
+      { ID_Agenda: 'AGD-003', Tanggal: '2027-01-05', Waktu: '13:00', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Kunjungan Kerja Infrastruktur Jalan Provinsi', Tempat_Kegiatan: 'Kabupaten Timur', Petugas_Pengatur: 'Dinas PUPR & Protokol', Staff_Petugas: 'Hendra Saputra, Eko Prasetyo, Budi Santoso', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '2 Jam 30 Menit', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kediaman Gubernur', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/D97706/FFFFFF?text=Kunker+Infrastruktur', Catatan: 'Rombongan 4 kendaraan dinas' },
+      { ID_Agenda: 'AGD-004', Tanggal: '2027-01-07', Waktu: '10:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Audiensi Asosiasi Pengusaha Daerah (APINDO)', Tempat_Kegiatan: 'Ruang Kerja Gubernur', Petugas_Pengatur: 'Biro Perekonomian', Staff_Petugas: 'Andi Pratama, Nadia Putri', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Diwakilkan', Diwakilkan_Oleh: 'Wakil Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/4F46E5/FFFFFF?text=Audiensi+APINDO', Catatan: 'Pembahasan iklim investasi daerah' },
+      { ID_Agenda: 'AGD-005', Tanggal: '2027-01-08', Waktu: '14:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Peresmian Pusat Layanan Terpadu Satu Pintu', Tempat_Kegiatan: 'Gedung Mal Pelayanan Publik', Petugas_Pengatur: 'DPMPTSP & Protokol', Staff_Petugas: 'Rina Wijaya, Sari Melati', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Peresmian+MPP', Catatan: 'Pengguntingan pita & peninjauan loket' },
+      { ID_Agenda: 'AGD-006', Tanggal: '2027-01-10', Waktu: '08:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Peninjauan Operasi Pasar Murah Pangan', Tempat_Kegiatan: 'Pasar Induk Kota', Petugas_Pengatur: 'Dinas Perdagangan', Staff_Petugas: 'Dedi Kurniawan, Eko Prasetyo', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/059669/FFFFFF?text=Pasar+Murah', Catatan: 'Stabilisasi harga bahan pokok' },
+      { ID_Agenda: 'AGD-007', Tanggal: '2027-01-11', Waktu: '11:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Evaluasi Penanggulangan Bencana Banjir', Tempat_Kegiatan: 'Posko BPBD Provinsi', Petugas_Pengatur: 'BPBD & Biro Kesra', Staff_Petugas: 'Andi Pratama, Budi Santoso', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/0284C7/FFFFFF?text=Evaluasi+BPBD', Catatan: 'Laporan logistik darurat' },
+      { ID_Agenda: 'AGD-008', Tanggal: '2027-01-13', Waktu: '09:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Penyerahan Bantuan Sosial & Beasiswa Daerah', Tempat_Kegiatan: 'Pendopo Gubernur', Petugas_Pengatur: 'Dinas Sosial & Biro Kesra', Staff_Petugas: 'Rina Wijaya, Nadia Putri', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Bansos+%26+Beasiswa', Catatan: 'Penyerahan simbolis kepada 50 penerima' },
+      { ID_Agenda: 'AGD-009', Tanggal: '2027-01-14', Waktu: '15:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Forkopimda Keamanan & Ketertiban Wilayah', Tempat_Kegiatan: 'Ruang Rapat Utama Setda', Petugas_Pengatur: 'Kesbangpol & Protokol', Staff_Petugas: 'Dedi Kurniawan', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Tidak Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Dijadwalkan ulang oleh Sekretariat' },
+      { ID_Agenda: 'AGD-010', Tanggal: '2027-01-16', Waktu: '08:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Upacara Hari Kesadaran Nasional Tingkat Provinsi', Tempat_Kegiatan: 'Lapangan Utama Provinsi', Petugas_Pengatur: 'Biro Umum & Protokol', Staff_Petugas: 'Andi Pratama, Sari Melati', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/15803D/FFFFFF?text=Upacara+HKN', Catatan: 'Inspektur Upacara: Gubernur' },
+      { ID_Agenda: 'AGD-011', Tanggal: '2027-01-18', Waktu: '10:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Koordinasi Pengendalian Inflasi Daerah', Tempat_Kegiatan: 'Ruang Video Conference Setda', Petugas_Pengatur: 'Biro Perekonomian & BPS', Staff_Petugas: 'Nadia Putri', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/0D9488/FFFFFF?text=Rakor+Inflasi', Catatan: 'Zoom meeting bersama Kemendagri' },
+      { ID_Agenda: 'AGD-012', Tanggal: '2027-01-19', Waktu: '13:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Penandatanganan MoU Digitalisasi Layanan Publik', Tempat_Kegiatan: 'Hotel Grand Nusantara', Petugas_Pengatur: 'Diskominfo & Biro Hukum', Staff_Petugas: 'Rina Wijaya, Sari Melati', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Diwakilkan', Diwakilkan_Oleh: 'Sekda Provinsi', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/6366F1/FFFFFF?text=MoU+Digitalisasi', Catatan: 'Dihadiri perwakilan perbankan daerah' },
+      { ID_Agenda: 'AGD-013', Tanggal: '2027-01-21', Waktu: '09:00', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Peresmian Rumah Sakit Daerah Regional', Tempat_Kegiatan: 'Kabupaten Barat', Petugas_Pengatur: 'Dinas Kesehatan & Protokol', Staff_Petugas: 'Andi Pratama, Hendra Saputra, Budi Santoso', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '3 Jam', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kantor Gubernur', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/D97706/FFFFFF?text=Peresmian+RSUD', Catatan: 'Penandatanganan prasasti peresmian' },
+      { ID_Agenda: 'AGD-014', Tanggal: '2027-01-22', Waktu: '14:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Dialog Interaktif Bersama Mahasiswa & Pemuda', Tempat_Kegiatan: 'Auditorium Universitas Negeri', Petugas_Pengatur: 'Dispora & Biro Humas', Staff_Petugas: 'Sari Melati, Eko Prasetyo', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Konfirmasi materi paparan' },
+      { ID_Agenda: 'AGD-015', Tanggal: '2027-01-24', Waktu: '07:30', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Gerakan Penanaman Pohon & Rehabilitasi Hutan', Tempat_Kegiatan: 'Kawasan Hutan Lindung Utara', Petugas_Pengatur: 'Dinas Kehutanan', Staff_Petugas: 'Hendra Saputra, Eko Prasetyo', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '2 Jam', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Pendopo Gubernur', URL_Foto_Dokumentasi: '', Catatan: 'Pakaian lapangan / PDL' },
+      { ID_Agenda: 'AGD-016', Tanggal: '2027-01-25', Waktu: '10:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Evaluasi Capaian Kinerja Triwulan I', Tempat_Kegiatan: 'Ruang Rapat Gubernur', Petugas_Pengatur: 'Bappeda & Inspektorat', Staff_Petugas: 'Andi Pratama, Nadia Putri', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Seluruh Kepala OPD wajib hadir' },
+      { ID_Agenda: 'AGD-017', Tanggal: '2027-01-26', Waktu: '13:00', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Kunjungan Industri & Kawasan Ekonomi Khusus', Tempat_Kegiatan: 'Kawasan Industri Terpadu', Petugas_Pengatur: 'Dinas Perindustrian', Staff_Petugas: 'Rina Wijaya, Hendra Saputra, Budi Santoso', Kesiapan_Acara: 'Belum Dikoordinasikan', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: '', Estimasi_Tempuh: '1 Jam 45 Menit', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kantor Gubernur', URL_Foto_Dokumentasi: '', Catatan: 'Menunggu konfirmasi pengelola KEK' },
+      { ID_Agenda: 'AGD-018', Tanggal: '2027-01-28', Waktu: '09:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Musrenbang Penyusunan RKPD Provinsi', Tempat_Kegiatan: 'Balai Pertemuan Provinsi', Petugas_Pengatur: 'Bappeda & Protokol', Staff_Petugas: 'Dedi Kurniawan, Nadia Putri', Kesiapan_Acara: 'Dalam Proses', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Dihadiri Bupati/Walikota se-Provinsi' },
+      { ID_Agenda: 'AGD-019', Tanggal: '2027-01-29', Waktu: '15:30', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Persiapan Safari Ramadhan & Hari Besar', Tempat_Kegiatan: 'Ruang Rapat Asisten I', Petugas_Pengatur: 'Biro Kesra & Protokol', Staff_Petugas: 'Dedi Kurniawan', Kesiapan_Acara: 'Belum Dikoordinasikan', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: 'Asisten I Bidang Pemerintahan', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Penentuan jadwal kabupaten' },
+      { ID_Agenda: 'AGD-020', Tanggal: '2027-01-30', Waktu: '10:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Konferensi Pers Laporan Kinerja Bulanan Gubernur', Tempat_Kegiatan: 'Media Center Kantor Gubernur', Petugas_Pengatur: 'Biro Administrasi Pimpinan', Staff_Petugas: 'Andi Pratama, Sari Melati', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Terjadwal', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Rilis media & infografis siap' },
       // Data bulan sebelumnya (Desember 2026) untuk pengujian filter bulanan
-      { ID_Agenda: 'AGD-DEC-01', Tanggal: '2026-12-10', Waktu: '09:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Evaluasi Akhir Tahun Anggaran 2026', Tempat_Kegiatan: 'Ruang Rapat Utama Setda', Petugas_Pengatur: 'Bappeda & Protokol', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Evaluasi+Akhir+Tahun', Catatan: 'Laporan serapan APBD' },
-      { ID_Agenda: 'AGD-DEC-02', Tanggal: '2026-12-18', Waktu: '08:30', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Peninjauan Posko Natal & Tahun Baru Lintas Kabupaten', Tempat_Kegiatan: 'Kabupaten Selatan', Petugas_Pengatur: 'Dinas PUPR & Protokol', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: '', Estimasi_Tempuh: '2 Jam', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kantor Gubernur', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/D97706/FFFFFF?text=Posko+Nataru', Catatan: 'Bersama Kapolda & Danrem' },
-      { ID_Agenda: 'AGD-DEC-03', Tanggal: '2026-12-27', Waktu: '14:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Koordinasi Kesiapan Pengamanan Malam Tahun Baru', Tempat_Kegiatan: 'Pendopo Gubernur', Petugas_Pengatur: 'Bagian Protokol Setda', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Diwakilkan', Diwakilkan_Oleh: 'Wakil Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Forkopimda lengkap' }
+      { ID_Agenda: 'AGD-DEC-01', Tanggal: '2026-12-10', Waktu: '09:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Evaluasi Akhir Tahun Anggaran 2026', Tempat_Kegiatan: 'Ruang Rapat Utama Setda', Petugas_Pengatur: 'Bappeda & Protokol', Staff_Petugas: 'Andi Pratama, Rina Wijaya', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/2E7D4F/FFFFFF?text=Evaluasi+Akhir+Tahun', Catatan: 'Laporan serapan APBD' },
+      { ID_Agenda: 'AGD-DEC-02', Tanggal: '2026-12-18', Waktu: '08:30', Kategori_Lokasi: 'Luar Daerah', Nama_Kegiatan: 'Peninjauan Posko Natal & Tahun Baru Lintas Kabupaten', Tempat_Kegiatan: 'Kabupaten Selatan', Petugas_Pengatur: 'Dinas PUPR & Protokol', Staff_Petugas: 'Hendra Saputra, Eko Prasetyo, Budi Santoso', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Hadir', Diwakilkan_Oleh: 'Gubernur', Estimasi_Tempuh: '2 Jam', Moda_Transportasi: 'Mobil Dinas (Darat)', Titik_Kumpul: 'Kantor Gubernur', URL_Foto_Dokumentasi: 'https://placehold.co/600x400/D97706/FFFFFF?text=Posko+Nataru', Catatan: 'Bersama Kapolda & Danrem' },
+      { ID_Agenda: 'AGD-DEC-03', Tanggal: '2026-12-27', Waktu: '14:00', Kategori_Lokasi: 'Dalam Daerah', Nama_Kegiatan: 'Rapat Koordinasi Kesiapan Pengamanan Malam Tahun Baru', Tempat_Kegiatan: 'Pendopo Gubernur', Petugas_Pengatur: 'Bagian Protokol Setda', Staff_Petugas: 'Dedi Kurniawan, Nadia Putri', Kesiapan_Acara: 'Sudah Dikoordinasikan', Kehadiran: 'Diwakilkan', Diwakilkan_Oleh: 'Wakil Gubernur', Estimasi_Tempuh: '', Moda_Transportasi: '', Titik_Kumpul: '', URL_Foto_Dokumentasi: '', Catatan: 'Forkopimda lengkap' }
     ];
 
     // ==================== INITIALIZATION & PWA ====================
@@ -1414,7 +1493,6 @@
       document.getElementById('form-agenda').addEventListener('submit', saveAgendaForm);
       document.getElementById('form-pegawai').addEventListener('submit', savePegawaiForm);
       document.getElementById('form-user').addEventListener('submit', saveUserForm);
-      document.getElementById('form-report-settings').addEventListener('submit', saveReportSettingsForm);
 
       // Restore session if exists
       try {
@@ -1431,13 +1509,16 @@
     });
 
     function initPWA() {
-      // Dynamic SVG Icon for Manifest
+      // Dynamic SVG Icon (Lambang Provinsi Kalimantan Timur) for Manifest & Favicon
       const svgIcon = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#2E7D4F"/><path d="M160 120v48m192-48v48M112 208h288M136 160h240a24 24 0 0 1 24 24v192a24 24 0 0 1-24 24H136a24 24 0 0 1-24-24V184a24 24 0 0 1 24-24z" stroke="#FFFFFF" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M208 296l32 32 64-64" stroke="#A7F3D0" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><path d="M120 8 C92 8 68 18 58 29 C52 44 40 50 26 54 C22 126 30 187 120 252 C210 187 218 126 214 54 C200 50 188 44 182 29 C172 18 148 8 120 8 Z" fill="#00A850" stroke="#0A0A0A" stroke-width="6"/><polygon points="120,14 125.5,27 140,27 128.5,35.5 133,49 120,40.5 107,49 111.5,35.5 100,27 114.5,27" fill="#FFE600" stroke="#0A0A0A" stroke-width="2.5"/><path d="M55 75 Q120 46 185 75 L172 100 Q120 75 68 100 Z" fill="#FFE600" stroke="#0A0A0A" stroke-width="3"/><path d="M120 92 L101 108 L101 155 L120 171 Z" fill="#F61313" stroke="#0A0A0A" stroke-width="2.5"/><path d="M120 92 L139 108 L139 155 L120 171 Z" fill="#FFE600" stroke="#0A0A0A" stroke-width="2.5"/><path d="M55 181 C44 182 42 197 53 203 C83 221 157 221 187 203 C198 197 196 182 185 181 C176 181 174 190 166 194 C140 207 100 207 74 194 C66 190 64 181 55 181 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/></svg>`
       );
+      const faviconEl = document.getElementById('pwa-favicon');
+      if (faviconEl) faviconEl.href = `data:image/svg+xml,${svgIcon}`;
+
       const manifestObj = {
-        name: 'SiGub — Pelacak Agenda Gubernur',
-        short_name: 'SiGub',
+        name: 'SIPANDU GUBERNUR — Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur',
+        short_name: 'SIPANDU GUB',
         start_url: '.',
         display: 'standalone',
         background_color: '#F4F7F6',
@@ -1456,12 +1537,12 @@
       if ('serviceWorker' in navigator) {
         try {
           const swCode = `
-            const CACHE_NAME = 'sigub-pwa-v1';
+            const CACHE_NAME = 'sipandu-gubernur-pwa-v1';
             self.addEventListener('install', (e) => self.skipWaiting());
             self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
             self.addEventListener('fetch', (e) => {
               e.respondWith(
-                fetch(e.request).catch(() => caches.match(e.request).then(r => r || new Response('Offline Mode — SiGub Agenda', { headers: { 'Content-Type': 'text/plain' } })))
+                fetch(e.request).catch(() => caches.match(e.request).then(r => r || new Response('Offline Mode — SIPANDU GUBERNUR', { headers: { 'Content-Type': 'text/plain' } })))
               );
             });
           `;
@@ -1634,10 +1715,6 @@
         if (!opdData.length) opdData = DUMMY_OPDS.map(x => ({ ...x }));
         if (!pegawaiData.length) pegawaiData = DUMMY_PEGAWAIS.map(x => ({ ...x }));
         if (!usersData.length) usersData = DUMMY_USERS.map(x => ({ ...x }));
-        try {
-          const savedSet = localStorage.getItem('sigub_report_settings');
-          if (savedSet) reportSettings = { ...DEFAULT_REPORT_SETTINGS, ...JSON.parse(savedSet) };
-        } catch (e) {}
         if (statusEl) statusEl.textContent = 'Mode Preview • Lokal';
         renderAllViews();
       } else {
@@ -1648,7 +1725,6 @@
               opdData = res.opds || [];
               pegawaiData = res.pegawais || [];
               usersData = res.users || [];
-              if (res.settings) reportSettings = { ...DEFAULT_REPORT_SETTINGS, ...res.settings };
               if (statusEl) statusEl.textContent = 'Tersinkronisasi • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
               renderAllViews();
             } else {
@@ -1878,7 +1954,7 @@
           <div class="min-w-0">
             <div class="text-xs font-bold text-gray-900 truncate">${escapeHtml(a.Nama_Kegiatan)}</div>
             <div class="text-[11px] text-gray-500 mt-0.5 flex items-center gap-2">
-              <span>${formatDateShort(a.Tanggal)} • ${a.Waktu}</span>
+              <span>${formatDateShort(a.Tanggal)} • ${formatWaktuDisplay(a.Waktu)}</span>
               <span>&bull;</span>
               <span class="truncate">${escapeHtml(a.Tempat_Kegiatan)}</span>
             </div>
@@ -1892,7 +1968,7 @@
         <div onclick="openAgendaModal('${a.ID_Agenda}')" class="p-3 rounded-xl border border-slate-100 hover:border-[#2E7D4F]/40 hover:bg-slate-50/60 cursor-pointer transition flex items-start justify-between gap-2.5">
           <div class="min-w-0">
             <div class="text-xs font-bold text-gray-900 truncate">${escapeHtml(a.Nama_Kegiatan)}</div>
-            <div class="text-[11px] text-gray-500 mt-0.5">${formatDateShort(a.Tanggal)} • ${a.Waktu} WIB</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">${formatDateShort(a.Tanggal)} • ${formatWaktuDisplay(a.Waktu)}</div>
           </div>
           <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-100 text-amber-700' : 'bg-[#E8F5EE] text-[#2E7D4F]'}">
             ${a.Kategori_Lokasi === 'Luar Daerah' ? 'Luar' : 'Dalam'}
@@ -1973,7 +2049,7 @@
         if (fKesiapan && a.Kesiapan_Acara !== fKesiapan) return false;
         if (fKehadiran && a.Kehadiran !== fKehadiran) return false;
         if (q) {
-          const hay = `${a.Nama_Kegiatan} ${a.Tempat_Kegiatan} ${a.Staff_Petugas || ''}`.toLowerCase();
+          const hay = `${a.Nama_Kegiatan} ${a.Tempat_Kegiatan} ${a.Staff_Petugas || ''} ${getPejabatHadir(a)}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1987,7 +2063,7 @@
         <tr class="hover:bg-slate-50/70 transition">
           <td class="py-3.5 px-4 whitespace-nowrap">
             <div class="font-bold text-gray-900">${formatDateShort(a.Tanggal)}</div>
-            <div class="text-[11px] text-gray-500">${a.Waktu} WIB</div>
+            <div class="text-[11px] text-gray-500">${formatWaktuDisplay(a.Waktu)}</div>
           </td>
           <td class="py-3.5 px-4 max-w-xs">
             <div class="font-bold text-gray-900 leading-snug">${escapeHtml(a.Nama_Kegiatan)}</div>
@@ -2002,7 +2078,7 @@
           ${isLuar ? `
             <td class="py-3.5 px-4 text-[11px] text-gray-600">
               <div><span class="font-semibold">${escapeHtml(a.Moda_Transportasi || '-')}</span></div>
-              <div class="text-gray-400">${escapeHtml(a.Estimasi_Tempuh || '-')} • ${escapeHtml(a.Titik_Kumpul || '-')}</div>
+              <div class="text-gray-400">${escapeHtml(a.Titik_Kumpul || '-')}</div>
             </td>
           ` : ''}
           <td class="py-3.5 px-4 whitespace-nowrap">
@@ -2010,7 +2086,7 @@
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap">
             <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${getKehadiranBadgeClass(a.Kehadiran)}">${a.Kehadiran}</span>
-            ${a.Kehadiran === 'Diwakilkan' && a.Diwakilkan_Oleh ? `<div class="text-[10px] text-indigo-600 font-medium mt-0.5">Oleh: ${escapeHtml(a.Diwakilkan_Oleh)}</div>` : ''}
+            ${getPejabatHadir(a) ? `<div class="text-[10px] ${a.Kehadiran === 'Diwakilkan' ? 'text-indigo-600' : 'text-emerald-700'} font-medium mt-0.5">${a.Kehadiran === 'Diwakilkan' ? 'Mewakili: ' : 'Pejabat: '}${escapeHtml(getPejabatHadir(a))}</div>` : ''}
           </td>
           <td class="py-3.5 px-4 text-center">
             ${a.URL_Foto_Dokumentasi ? `
@@ -2034,15 +2110,16 @@
         <div class="p-4 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold text-[#2E7D4F]">${formatDateShort(a.Tanggal)} • ${a.Waktu} WIB</span>
+              <span class="text-[11px] font-bold text-[#2E7D4F]">${formatDateShort(a.Tanggal)} • ${formatWaktuDisplay(a.Waktu)}</span>
               <h4 class="text-sm font-bold text-gray-900 mt-0.5">${escapeHtml(a.Nama_Kegiatan)}</h4>
             </div>
             <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${getKehadiranBadgeClass(a.Kehadiran)}">${a.Kehadiran}</span>
           </div>
           <div class="text-xs text-gray-500 space-y-1">
             <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400"></i><span>${escapeHtml(a.Tempat_Kegiatan)}</span></div>
+            ${getPejabatHadir(a) ? `<div class="flex items-center gap-1.5 ${a.Kehadiran === 'Diwakilkan' ? 'text-indigo-600' : 'text-emerald-700'} font-medium"><i data-lucide="user-check" class="w-3.5 h-3.5"></i><span>${a.Kehadiran === 'Diwakilkan' ? 'Diwakilkan: ' : 'Pejabat Hadir: '}${escapeHtml(getPejabatHadir(a))}</span></div>` : ''}
             ${a.Staff_Petugas ? `<div class="flex items-center gap-1.5 text-[#2E7D4F]"><i data-lucide="users" class="w-3.5 h-3.5"></i><span>Staff: ${escapeHtml(a.Staff_Petugas)}</span></div>` : ''}
-            ${isLuar && a.Moda_Transportasi ? `<div class="flex items-center gap-1.5 text-amber-700"><i data-lucide="navigation" class="w-3.5 h-3.5"></i><span>${escapeHtml(a.Moda_Transportasi)} (${escapeHtml(a.Estimasi_Tempuh || '-')})</span></div>` : ''}
+            ${isLuar && a.Moda_Transportasi ? `<div class="flex items-center gap-1.5 text-amber-700"><i data-lucide="navigation" class="w-3.5 h-3.5"></i><span>${escapeHtml(a.Moda_Transportasi)}${a.Titik_Kumpul ? ' • ' + escapeHtml(a.Titik_Kumpul) : ''}</span></div>` : ''}
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getKesiapanBadgeClass(a.Kesiapan_Acara)}">${a.Kesiapan_Acara}</span>
@@ -2112,7 +2189,7 @@
         <div onclick="openAgendaDetailModal('${a.ID_Agenda}')" class="p-3.5 rounded-xl border border-slate-100 hover:border-[#2E7D4F]/50 hover:bg-slate-50/70 cursor-pointer transition flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-[#2E7D4F]">${a.Waktu} WIB</span>
+              <span class="text-xs font-bold text-[#2E7D4F]">${formatWaktuDisplay(a.Waktu)}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-100 text-amber-700' : 'bg-[#E8F5EE] text-[#2E7D4F]'}">${a.Kategori_Lokasi}</span>
             </div>
             <div class="text-sm font-bold text-gray-900 mt-1">${escapeHtml(a.Nama_Kegiatan)}</div>
@@ -2155,7 +2232,7 @@
               <i data-lucide="calendar" class="w-3.5 h-3.5"></i>${formatDateShort(a.Tanggal)}
             </span>
             <span class="inline-flex items-center gap-1.5 font-semibold text-gray-700">
-              <i data-lucide="clock" class="w-3.5 h-3.5 text-gray-400"></i>${escapeHtml(a.Waktu || '-')} WIB
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-gray-400"></i>${escapeHtml(formatWaktuDisplay(a.Waktu))}
             </span>
           </div>
         </div>
@@ -2187,14 +2264,10 @@
             <div class="font-bold text-amber-800 flex items-center gap-1.5">
               <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Rincian Perjalanan Luar Daerah
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
               <div class="bg-white/80 rounded-xl p-2 border border-amber-100">
                 <div class="text-gray-400 text-[10px]">Transportasi</div>
                 <div class="font-bold text-gray-800">${escapeHtml(a.Moda_Transportasi || '-')}</div>
-              </div>
-              <div class="bg-white/80 rounded-xl p-2 border border-amber-100">
-                <div class="text-gray-400 text-[10px]">Estimasi Tempuh</div>
-                <div class="font-bold text-gray-800">${escapeHtml(a.Estimasi_Tempuh || '-')}</div>
               </div>
               <div class="bg-white/80 rounded-xl p-2 border border-amber-100">
                 <div class="text-gray-400 text-[10px]">Titik Kumpul</div>
@@ -2212,7 +2285,7 @@
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
             <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Status Kehadiran</div>
             <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${getKehadiranBadgeClass(a.Kehadiran)}">${escapeHtml(a.Kehadiran || '-')}</span>
-            ${a.Kehadiran === 'Diwakilkan' && a.Diwakilkan_Oleh ? `<div class="text-[11px] text-indigo-600 font-semibold mt-1">Oleh: ${escapeHtml(a.Diwakilkan_Oleh)}</div>` : ''}
+            ${getPejabatHadir(a) ? `<div class="text-[11px] ${a.Kehadiran === 'Diwakilkan' ? 'text-indigo-600' : 'text-emerald-700'} font-semibold mt-1">${a.Kehadiran === 'Diwakilkan' ? 'Mewakili: ' : 'Hadir: '}${escapeHtml(getPejabatHadir(a))}</div>` : ''}
           </div>
         </div>
 
@@ -2295,7 +2368,7 @@
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between">
               <div>
-                <div class="text-[11px] font-semibold text-gray-400">${formatDateShort(a.Tanggal)} &bull; ${a.Waktu} WIB</div>
+                <div class="text-[11px] font-semibold text-gray-400">${formatDateShort(a.Tanggal)} &bull; ${formatWaktuDisplay(a.Waktu)}</div>
                 <h4 class="text-xs font-bold text-gray-900 mt-1 line-clamp-2">${escapeHtml(a.Nama_Kegiatan)}</h4>
                 <p class="text-[11px] text-gray-500 mt-1 truncate">${escapeHtml(a.Tempat_Kegiatan)}${a.Staff_Petugas ? ' • ' + escapeHtml(a.Staff_Petugas) : ''}</p>
               </div>
@@ -2311,7 +2384,7 @@
       lucide.createIcons();
     }
 
-    // ==================== LAPORAN TERPISAH (KOP + TTD + PDF) ====================
+    // ==================== LAPORAN TERPISAH (LIHAT & UNDUH PDF) ====================
     function switchReportTab(tab) {
       activeReportTab = tab;
       const sheetKeg = document.getElementById('report-sheet-kegiatan');
@@ -2335,116 +2408,195 @@
       lucide.createIcons();
     }
 
-    function buildKopHtml() {
-      const s = reportSettings || DEFAULT_REPORT_SETTINGS;
-      const logoHtml = s.Kop_Logo
-        ? `<img src="${escapeHtml(s.Kop_Logo)}" alt="Logo" class="w-16 h-16 object-contain shrink-0">`
-        : `<div class="w-14 h-14 rounded-2xl bg-[#2E7D4F] text-white flex items-center justify-center shrink-0 font-extrabold text-lg border-2 border-emerald-700/30">SG</div>`;
-      return `
-        <div class="pb-4 border-b-[3px] border-double border-gray-800 flex items-center gap-4">
-          ${logoHtml}
-          <div class="flex-1 text-center pr-0 sm:pr-14">
-            <div class="text-xs sm:text-sm font-bold text-gray-800 tracking-wider uppercase">${escapeHtml(s.Kop_Instansi)}</div>
-            <div class="text-sm sm:text-base font-extrabold text-gray-900 tracking-wide uppercase mt-0.5">${escapeHtml(s.Kop_Unit)}</div>
-            ${s.Kop_Alamat ? `<div class="text-[11px] text-gray-600 mt-1">${escapeHtml(s.Kop_Alamat)}</div>` : ''}
-          </div>
-        </div>
-      `;
-    }
+    function getPegawaiRecapData(monthly) {
+      const recapMap = new Map();
 
-    function buildTtdHtml() {
-      const s = reportSettings || DEFAULT_REPORT_SETTINGS;
-      const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      return `
-        <div class="flex justify-end mt-8 break-inside-avoid">
-          <div class="w-72 text-center text-xs text-gray-800 space-y-0.5">
-            <div>${escapeHtml(s.TTD_Kota || 'Pekanbaru')}, ${todayStr}</div>
-            <div class="font-semibold">${escapeHtml(s.TTD_Jabatan || 'Kepala Biro Administrasi Pimpinan')},</div>
-            <div class="h-20"></div>
-            <div class="font-extrabold text-gray-900 underline underline-offset-2">${escapeHtml(s.TTD_Nama || '-')}</div>
-            ${s.TTD_Pangkat ? `<div class="text-[11px] text-gray-700">${escapeHtml(s.TTD_Pangkat)}</div>` : ''}
-            <div class="text-[11px] font-mono text-gray-700">NIP. ${escapeHtml(s.TTD_NIP || '-')}</div>
-          </div>
-        </div>
-      `;
+      // Masukkan seluruh data dari Master Pegawai
+      pegawaiData.forEach(p => {
+        const key = String(p.Nama_Pegawai || '').trim().toLowerCase();
+        if (!key) return;
+        recapMap.set(key, {
+          nama: p.Nama_Pegawai,
+          nip: p.NIP || '-',
+          jabatan: p.Jabatan || '',
+          dalam: 0,
+          luar: 0,
+          total: 0,
+          kegiatan: []
+        });
+      });
+
+      // Hitung penugasan & kumpulkan rincian agenda dari periode aktif
+      monthly.forEach(a => {
+        if (!a.Staff_Petugas) return;
+        const staffNames = String(a.Staff_Petugas).split(',').map(s => s.trim()).filter(Boolean);
+        const isLuar = a.Kategori_Lokasi === 'Luar Daerah';
+
+        staffNames.forEach(rawName => {
+          const cleanName = rawName.split('—')[0].trim();
+          const key = cleanName.toLowerCase();
+          if (!recapMap.has(key)) {
+            recapMap.set(key, {
+              nama: cleanName,
+              nip: '-',
+              jabatan: '',
+              dalam: 0,
+              luar: 0,
+              total: 0,
+              kegiatan: []
+            });
+          }
+          const rec = recapMap.get(key);
+          if (isLuar) rec.luar += 1;
+          else rec.dalam += 1;
+          rec.total += 1;
+          rec.kegiatan.push({
+            ID_Agenda: a.ID_Agenda || '',
+            Tanggal: a.Tanggal || '',
+            Waktu: a.Waktu || '',
+            Kategori_Lokasi: a.Kategori_Lokasi || 'Dalam Daerah',
+            Nama_Kegiatan: a.Nama_Kegiatan || '-',
+            Tempat_Kegiatan: a.Tempat_Kegiatan || '-',
+            Kesiapan_Acara: a.Kesiapan_Acara || '-',
+            Kehadiran: a.Kehadiran || '-',
+            Pejabat_Hadir_Mewakili: getPejabatHadir(a)
+          });
+        });
+      });
+
+      // Urutkan kegiatan per pegawai berdasarkan Tanggal & Waktu
+      recapMap.forEach(rec => {
+        rec.kegiatan.sort((a, b) => {
+          const cmp = (a.Tanggal || '').localeCompare(b.Tanggal || '');
+          if (cmp !== 0) return cmp;
+          return (a.Waktu || '').localeCompare(b.Waktu || '');
+        });
+      });
+
+      return Array.from(recapMap.values()).sort((a, b) => {
+        if (b.total !== a.total) return b.total - a.total;
+        return a.nama.localeCompare(b.nama);
+      });
     }
 
     function renderReport() {
-      const monthly = getMonthlyAgendas();
-      const kopHtml = buildKopHtml();
-      const ttdHtml = buildTtdHtml();
+      const monthly = getMonthlyAgendas().slice().sort((a, b) => {
+        const cmp = (a.Tanggal || '').localeCompare(b.Tanggal || '');
+        if (cmp !== 0) return cmp;
+        return (a.Waktu || '').localeCompare(b.Waktu || '');
+      });
+      const periodText = formatMonthLabel(selectedMonth);
 
-      const kopKeg = document.getElementById('kop-kegiatan');
-      const kopPeg = document.getElementById('kop-pegawai');
-      const ttdKeg = document.getElementById('ttd-kegiatan');
-      const ttdPeg = document.getElementById('ttd-pegawai');
-      if (kopKeg) kopKeg.innerHTML = kopHtml;
-      if (kopPeg) kopPeg.innerHTML = kopHtml;
-      if (ttdKeg) ttdKeg.innerHTML = ttdHtml;
-      if (ttdPeg) ttdPeg.innerHTML = ttdHtml;
+      // Update label periode pada kedua lembar laporan
+      const periodLabelEl = document.getElementById('report-period-label');
+      const pegPeriodEl = document.getElementById('report-pegawai-period');
+      if (periodLabelEl) periodLabelEl.textContent = periodText;
+      if (pegPeriodEl) pegPeriodEl.textContent = periodText;
 
-      document.getElementById('report-period-label').textContent = formatMonthLabel(selectedMonth);
+      // 1. Ringkasan & Tabel Kegiatan Gubernur
       const total = monthly.length;
       const dalam = monthly.filter(a => a.Kategori_Lokasi === 'Dalam Daerah').length;
       const luar = monthly.filter(a => a.Kategori_Lokasi === 'Luar Daerah').length;
-      const dok = monthly.filter(a => a.URL_Foto_Dokumentasi).length;
+      const hadir = monthly.filter(a => a.Kehadiran === 'Hadir').length;
+      const wakil = monthly.filter(a => a.Kehadiran === 'Diwakilkan').length;
+      const terdok = monthly.filter(a => a.URL_Foto_Dokumentasi && a.URL_Foto_Dokumentasi.trim() !== '').length;
 
-      document.getElementById('report-summary-grid').innerHTML = `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70"><div class="text-[11px] text-gray-500">Total Agenda</div><div class="text-xl font-extrabold text-gray-900">${total}</div></div>
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70"><div class="text-[11px] text-emerald-700">Dalam Daerah</div><div class="text-xl font-extrabold text-emerald-900">${dalam}</div></div>
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70"><div class="text-[11px] text-amber-700">Luar Daerah</div><div class="text-xl font-extrabold text-amber-900">${luar}</div></div>
-        <div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200/70"><div class="text-[11px] text-cyan-700">Terdokumentasi</div><div class="text-xl font-extrabold text-cyan-900">${dok}/${total}</div></div>
-      `;
-
-      const sorted = [...monthly].sort((a, b) => a.Tanggal.localeCompare(b.Tanggal));
-      document.getElementById('report-table-body').innerHTML = sorted.length ? sorted.map((a, i) => `
-        <tr>
-          <td class="py-2 px-3">${i + 1}</td>
-          <td class="py-2 px-3 whitespace-nowrap">${formatDateShort(a.Tanggal)} ${a.Waktu}</td>
-          <td class="py-2 px-3 whitespace-nowrap font-semibold">${a.Kategori_Lokasi}</td>
-          <td class="py-2 px-3 font-medium">${escapeHtml(a.Nama_Kegiatan)}</td>
-          <td class="py-2 px-3">${escapeHtml(a.Tempat_Kegiatan)}</td>
-          <td class="py-2 px-3">${escapeHtml(a.Staff_Petugas || '-')}</td>
-          <td class="py-2 px-3">${a.Kesiapan_Acara}</td>
-          <td class="py-2 px-3">${a.Kehadiran}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="8" class="py-8 text-center text-gray-400">Tidak ada agenda pada periode ini.</td></tr>';
-
-      // Render Lembar 2: Rekapitulasi Penugasan Pegawai (Dalam & Luar Daerah)
-      const periodLabelEl = document.getElementById('report-pegawai-period');
-      if (periodLabelEl) periodLabelEl.textContent = formatMonthLabel(selectedMonth);
-
-      const rekapList = computePegawaiRecap(monthly);
-      const tbodyPeg = document.getElementById('report-pegawai-body');
-      const tfootPeg = document.getElementById('report-pegawai-foot');
-
-      if (tbodyPeg) {
-        tbodyPeg.innerHTML = rekapList.length ? rekapList.map((p, idx) => `
-          <tr class="hover:bg-slate-50/70">
-            <td class="py-2.5 px-3 text-gray-500">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-semibold text-gray-900">${escapeHtml(p.Nama_Pegawai)}</td>
-            <td class="py-2.5 px-3 font-mono text-[11px] text-gray-600">${escapeHtml(p.NIP || '-')}</td>
-            <td class="py-2.5 px-3 text-center">
-              <span class="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full text-[11px] font-bold ${p.dalam > 0 ? 'bg-[#E8F5EE] text-[#2E7D4F]' : 'bg-slate-100 text-gray-400'}">${p.dalam}</span>
-            </td>
-            <td class="py-2.5 px-3 text-center">
-              <span class="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full text-[11px] font-bold ${p.luar > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-gray-400'}">${p.luar}</span>
-            </td>
-            <td class="py-2.5 px-3 text-center font-extrabold text-gray-900 tabular-nums">${p.total}</td>
-          </tr>
-        `).join('') : '<tr><td colspan="6" class="py-8 text-center text-gray-400">Belum ada data pegawai terdaftar.</td></tr>';
+      const summaryGrid = document.getElementById('report-summary-grid');
+      if (summaryGrid) {
+        summaryGrid.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-[11px] text-gray-500 font-medium">Total Kegiatan</div>
+            <div class="text-lg font-extrabold text-gray-900 mt-0.5 tabular-nums">${total}</div>
+            <div class="text-[10px] text-gray-500">${dalam} Dalam &bull; ${luar} Luar</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+            <div class="text-[11px] text-emerald-700 font-medium">Kehadiran Langsung</div>
+            <div class="text-lg font-extrabold text-emerald-900 mt-0.5 tabular-nums">${hadir}</div>
+            <div class="text-[10px] text-emerald-700">Diwakilkan: ${wakil}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70">
+            <div class="text-[11px] text-amber-700 font-medium">Perjalanan Luar Daerah</div>
+            <div class="text-lg font-extrabold text-amber-900 mt-0.5 tabular-nums">${luar}</div>
+            <div class="text-[10px] text-amber-700">Dari ${total} total agenda</div>
+          </div>
+          <div class="p-3 rounded-xl bg-cyan-50/70 border border-cyan-200/70">
+            <div class="text-[11px] text-cyan-700 font-medium">Kelengkapan Foto</div>
+            <div class="text-lg font-extrabold text-cyan-900 mt-0.5 tabular-nums">${terdok}/${total}</div>
+            <div class="text-[10px] text-cyan-700">${total ? Math.round((terdok / total) * 100) : 0}% terdokumentasi</div>
+          </div>
+        `;
       }
 
-      if (tfootPeg) {
-        const sumDalam = rekapList.reduce((acc, x) => acc + x.dalam, 0);
-        const sumLuar = rekapList.reduce((acc, x) => acc + x.luar, 0);
-        const sumTotal = sumDalam + sumLuar;
-        tfootPeg.innerHTML = `
+      const tbody = document.getElementById('report-table-body');
+      if (tbody) {
+        tbody.innerHTML = monthly.length ? monthly.map((a, idx) => `
           <tr>
-            <td colspan="3" class="py-2.5 px-3 text-right uppercase text-[11px] tracking-wider text-gray-600">Total Penugasan</td>
+            <td class="py-2.5 px-3 text-gray-600">${idx + 1}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-semibold text-gray-900">${formatDateShort(a.Tanggal)}</div>
+              <div class="text-[10px] text-gray-500">${escapeHtml(formatWaktuDisplay(a.Waktu))}</div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-100 text-amber-800' : 'bg-[#E8F5EE] text-[#2E7D4F]'}">${escapeHtml(a.Kategori_Lokasi)}</span>
+            </td>
+            <td class="py-2.5 px-3 font-semibold text-gray-900">${escapeHtml(a.Nama_Kegiatan)}</td>
+            <td class="py-2.5 px-3 text-gray-700">${escapeHtml(a.Tempat_Kegiatan)}</td>
+            <td class="py-2.5 px-3 text-gray-700">${escapeHtml(a.Staff_Petugas || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-gray-700">${escapeHtml(a.Kesiapan_Acara)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-gray-700">${escapeHtml(a.Kehadiran)}</td>
+            <td class="py-2.5 px-3 font-medium text-gray-800">${escapeHtml(getPejabatHadir(a) || '-')}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="9" class="py-8 text-center text-gray-400">Belum ada data kegiatan pada periode ini.</td></tr>';
+      }
+
+      // 2. Tabel Rekapitulasi Penugasan Pegawai
+      const recapRows = getPegawaiRecapData(monthly);
+      latestPegawaiRecap = recapRows;
+      let sumDalam = 0, sumLuar = 0, sumTotal = 0;
+      recapRows.forEach(r => {
+        sumDalam += r.dalam;
+        sumLuar += r.luar;
+        sumTotal += r.total;
+      });
+
+      const pegBody = document.getElementById('report-pegawai-body');
+      const pegFoot = document.getElementById('report-pegawai-foot');
+      if (pegBody) {
+        pegBody.innerHTML = recapRows.length ? recapRows.map((r, idx) => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-2.5 px-3 text-gray-600">${idx + 1}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-gray-900">${escapeHtml(r.nama)}</div>
+              ${r.jabatan ? `<div class="text-[10px] text-gray-500">${escapeHtml(r.jabatan)}</div>` : ''}
+            </td>
+            <td class="py-2.5 px-3 font-mono text-gray-600">${escapeHtml(r.nip)}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-[#2E7D4F] tabular-nums">${r.dalam}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-amber-700 tabular-nums">${r.luar}</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-gray-900 tabular-nums">${r.total}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap report-action-col no-print">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openPegawaiDetailReportModal(${idx})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E8F5EE] hover:bg-[#2E7D4F] text-[#2E7D4F] hover:text-white text-[11px] font-semibold transition" title="Lihat rincian kegiatan pegawai">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  <span>Lihat</span>
+                </button>
+                <button type="button" onclick="exportSinglePegawaiExcel(${idx})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-700 text-emerald-700 hover:text-white border border-emerald-200/80 text-[11px] font-semibold transition" title="Ekspor Excel rincian kegiatan pegawai">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>Excel</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="7" class="py-8 text-center text-gray-400">Belum ada data pegawai atau penugasan pada periode ini.</td></tr>';
+      }
+
+      if (pegFoot) {
+        pegFoot.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-2.5 px-3 text-right uppercase text-[11px] tracking-wider">Total Penugasan</td>
             <td class="py-2.5 px-3 text-center text-[#2E7D4F] tabular-nums">${sumDalam}</td>
             <td class="py-2.5 px-3 text-center text-amber-700 tabular-nums">${sumLuar}</td>
             <td class="py-2.5 px-3 text-center text-gray-900 tabular-nums">${sumTotal}</td>
+            <td class="py-2.5 px-3 report-action-col no-print"></td>
           </tr>
         `;
       }
@@ -2452,181 +2604,472 @@
       switchReportTab(activeReportTab);
     }
 
-    function computePegawaiRecap(agendas) {
-      const map = new Map();
-
-      // Daftarkan seluruh Master Pegawai terlebih dahulu agar yang 0 tugas tetap terekap
-      pegawaiData.forEach(p => {
-        const key = String(p.Nama_Pegawai || '').trim().toLowerCase();
-        if (!key) return;
-        map.set(key, {
-          Nama_Pegawai: p.Nama_Pegawai,
-          NIP: p.NIP || '-',
-          dalam: 0,
-          luar: 0,
-          total: 0
-        });
-      });
-
-      // Hitung jumlah bertugas dari setiap agenda pada periode terpilih
-      agendas.forEach(a => {
-        if (!a.Staff_Petugas) return;
-        const staffNames = String(a.Staff_Petugas).split(',').map(s => s.trim()).filter(Boolean);
-        const isLuar = a.Kategori_Lokasi === 'Luar Daerah';
-        staffNames.forEach(name => {
-          const key = name.toLowerCase();
-          if (!map.has(key)) {
-            map.set(key, { Nama_Pegawai: name, NIP: '-', dalam: 0, luar: 0, total: 0 });
-          }
-          const rec = map.get(key);
-          if (isLuar) rec.luar += 1;
-          else rec.dalam += 1;
-          rec.total += 1;
-        });
-      });
-
-      return Array.from(map.values()).sort((a, b) => b.total - a.total || a.Nama_Pegawai.localeCompare(b.Nama_Pegawai));
+    function stripReportActionCols(htmlString) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = htmlString;
+      tmp.querySelectorAll('.report-action-col').forEach(el => el.remove());
+      return tmp.innerHTML;
     }
 
-    function openReportPreviewModal(type = activeReportTab) {
-      currentPreviewReportType = type || 'kegiatan';
-      const sourceId = currentPreviewReportType === 'pegawai' ? 'report-sheet-pegawai' : 'report-sheet-kegiatan';
-      const source = document.getElementById(sourceId);
-      const target = document.getElementById('pdf-preview-body');
+    function openReportPreviewModal(type) {
+      renderReport();
+      currentPreviewReportType = type || activeReportTab;
+      const isKegiatan = currentPreviewReportType === 'kegiatan';
+      const sourceEl = document.getElementById(isKegiatan ? 'report-sheet-kegiatan' : 'report-sheet-pegawai');
+      const bodyEl = document.getElementById('pdf-preview-body');
       const titleEl = document.getElementById('pdf-preview-title');
-      const subtitle = document.getElementById('pdf-preview-subtitle');
-      if (!source || !target) return;
+      const subEl = document.getElementById('pdf-preview-subtitle');
 
-      target.innerHTML = source.innerHTML;
+      if (!sourceEl || !bodyEl) return;
       if (titleEl) {
-        titleEl.textContent = currentPreviewReportType === 'pegawai'
-          ? 'Pratinjau PDF — Rekapitulasi Penugasan Pegawai'
-          : 'Pratinjau PDF — Rekapitulasi Kegiatan Gubernur';
+        titleEl.textContent = isKegiatan
+          ? 'Pratinjau PDF — Rekapitulasi Kegiatan Gubernur'
+          : 'Pratinjau PDF — Rekapitulasi Penugasan Pegawai';
       }
-      if (subtitle) subtitle.textContent = `Periode: ${formatMonthLabel(selectedMonth)}`;
+      if (subEl) {
+        subEl.textContent = `Periode: ${formatMonthLabel(selectedMonth)} • Format ${isKegiatan ? 'A4 Landscape' : 'A4 Portrait'}`;
+      }
+
+      bodyEl.innerHTML = stripReportActionCols(sourceEl.innerHTML);
       document.getElementById('modal-report-preview').classList.remove('hidden');
       lucide.createIcons();
     }
 
-    function downloadReportPDF(type = activeReportTab) {
-      const reportType = type || 'kegiatan';
-      const elementId = reportType === 'pegawai' ? 'report-sheet-pegawai' : 'report-sheet-kegiatan';
-      const element = document.getElementById(elementId);
-      if (!element) return;
-
-      const wasHidden = element.classList.contains('hidden');
-      if (wasHidden) element.classList.remove('hidden');
-
-      const periodeSlug = selectedMonth === 'ALL' ? 'Semua_Bulan' : selectedMonth;
-      const prefix = reportType === 'pegawai' ? 'Laporan_Penugasan_Pegawai' : 'Laporan_Kegiatan_Gubernur';
-      const filename = `${prefix}_${periodeSlug}.pdf`;
-      const btn = document.getElementById('btn-download-pdf');
+    function downloadReportPDF(type) {
+      renderReport();
+      const targetType = type || activeReportTab;
+      const isKegiatan = targetType === 'kegiatan';
+      const sourceEl = document.getElementById(isKegiatan ? 'report-sheet-kegiatan' : 'report-sheet-pegawai');
+      if (!sourceEl) return;
 
       if (typeof html2pdf === 'undefined') {
-        if (wasHidden) element.classList.add('hidden');
-        showToast('Membuka dialog cetak PDF browser...', 'info');
+        showToast('Library PDF sedang offline, membuka dialog cetak browser...', 'info');
         window.print();
         return;
       }
 
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyiapkan PDF...</span>';
-        lucide.createIcons();
-      }
+      const periodSlug = formatMonthLabel(selectedMonth).replace(/\s+/g, '_');
+      const fileName = isKegiatan
+        ? `Laporan_Kegiatan_Gubernur_${periodSlug}.pdf`
+        : `Laporan_Penugasan_Pegawai_${periodSlug}.pdf`;
 
+      // Buat wrapper bersih sementara agar selalu ter-render utuh tanpa kolom aksi
+      const wrapper = document.createElement('div');
+      wrapper.style.background = '#FFFFFF';
+      wrapper.style.padding = '16px';
+      wrapper.style.color = '#111827';
+      wrapper.style.fontFamily = '"Plus Jakarta Sans", sans-serif';
+      wrapper.innerHTML = stripReportActionCols(sourceEl.innerHTML);
+
+      showToast('Menyiapkan file PDF...', 'info');
       const opt = {
         margin: [10, 10, 10, 10],
-        filename: filename,
+        filename: fileName,
         image: { type: 'jpeg', quality: 0.96 },
         html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: reportType === 'pegawai' ? 'portrait' : 'landscape' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        jsPDF: { unit: 'mm', format: 'a4', orientation: isKegiatan ? 'landscape' : 'portrait' }
       };
 
-      html2pdf().set(opt).from(element).save()
-        .then(() => {
-          showToast(`File ${filename} berhasil diunduh!`, 'success');
-        })
-        .catch(() => {
-          showToast('Gagal mengunduh otomatis, membuka dialog cetak PDF...', 'info');
-          window.print();
-        })
-        .finally(() => {
-          if (wasHidden) element.classList.add('hidden');
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="file-down" class="w-4 h-4"></i><span>Unduh PDF</span>';
-            lucide.createIcons();
+      html2pdf().set(opt).from(wrapper).save()
+        .then(() => showToast(`Berhasil mengunduh ${fileName}`, 'success'))
+        .catch(() => showToast('Gagal membuat PDF. Coba ulangi beberapa saat lagi.', 'error'));
+    }
+
+    // ==================== RINCIAN & EKSPOR EXCEL PENUGASAN PEGAWAI ====================
+    function openPegawaiDetailReportModal(idx) {
+      const rec = latestPegawaiRecap[idx];
+      if (!rec) return;
+
+      const periodText = formatMonthLabel(selectedMonth);
+      document.getElementById('peg-detail-name').textContent = rec.nama;
+      document.getElementById('peg-detail-meta').textContent =
+        `NIP: ${rec.nip}${rec.jabatan ? ' • ' + rec.jabatan : ''} • Periode: ${periodText}`;
+
+      document.getElementById('peg-detail-summary').innerHTML = `
+        <div class="p-3 rounded-2xl bg-[#ECFDF5] border border-emerald-100 text-center">
+          <div class="text-[11px] font-semibold text-emerald-700">Dalam Daerah</div>
+          <div class="text-xl font-extrabold text-emerald-900 mt-0.5 tabular-nums">${rec.dalam}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-100 text-center">
+          <div class="text-[11px] font-semibold text-amber-700">Luar Daerah</div>
+          <div class="text-xl font-extrabold text-amber-900 mt-0.5 tabular-nums">${rec.luar}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200 text-center">
+          <div class="text-[11px] font-semibold text-gray-600">Total Kegiatan</div>
+          <div class="text-xl font-extrabold text-gray-900 mt-0.5 tabular-nums">${rec.total}</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('peg-detail-table-body');
+      tbody.innerHTML = rec.kegiatan.length ? rec.kegiatan.map((k, i) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-3 text-gray-500">${i + 1}</td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <div class="font-bold text-gray-900">${formatDateShort(k.Tanggal)}</div>
+            <div class="text-[11px] text-gray-500">${escapeHtml(formatWaktuDisplay(k.Waktu))}</div>
+          </td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${k.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-100 text-amber-800' : 'bg-[#E8F5EE] text-[#2E7D4F]'}">${escapeHtml(k.Kategori_Lokasi)}</span>
+          </td>
+          <td class="py-3 px-3 font-semibold text-gray-900">${escapeHtml(k.Nama_Kegiatan)}</td>
+          <td class="py-3 px-3 text-gray-700">
+            <div class="flex items-start gap-1">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5"></i>
+              <span>${escapeHtml(k.Tempat_Kegiatan)}</span>
+            </div>
+          </td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${getKehadiranBadgeClass(k.Kehadiran)}">${escapeHtml(k.Kehadiran)}</span>
+            ${k.Pejabat_Hadir_Mewakili ? `<div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(k.Pejabat_Hadir_Mewakili)}</div>` : ''}
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" class="py-10 text-center text-gray-400">Pegawai ini belum memiliki penugasan kegiatan pada periode yang dipilih.</td></tr>';
+
+      const btnExcel = document.getElementById('btn-peg-detail-excel');
+      const btnPdf = document.getElementById('btn-peg-detail-pdf');
+      if (btnExcel) btnExcel.onclick = () => exportSinglePegawaiExcel(idx);
+      if (btnPdf) btnPdf.onclick = () => downloadSinglePegawaiPDF(idx);
+
+      document.getElementById('modal-pegawai-report-detail').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function downloadSinglePegawaiPDF(idx) {
+      const rec = latestPegawaiRecap[idx];
+      if (!rec) return;
+      if (typeof html2pdf === 'undefined') {
+        showToast('Library PDF sedang offline.', 'error');
+        return;
+      }
+
+      const periodText = formatMonthLabel(selectedMonth);
+      const safeName = rec.nama.replace(/[^a-zA-Z0-9]+/g, '_');
+      const periodSlug = periodText.replace(/\s+/g, '_');
+      const fileName = `Rekap_Penugasan_${safeName}_${periodSlug}.pdf`;
+
+      const rowsHtml = rec.kegiatan.length ? rec.kegiatan.map((k, i) => `
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:7px 8px;">${i + 1}</td>
+          <td style="padding:7px 8px; white-space:nowrap;"><strong>${formatDateShort(k.Tanggal)}</strong><br><span style="color:#64748B; font-size:10px;">${escapeHtml(formatWaktuDisplay(k.Waktu))}</span></td>
+          <td style="padding:7px 8px; white-space:nowrap;">${escapeHtml(k.Kategori_Lokasi)}</td>
+          <td style="padding:7px 8px; font-weight:600;">${escapeHtml(k.Nama_Kegiatan)}</td>
+          <td style="padding:7px 8px;">${escapeHtml(k.Tempat_Kegiatan)}</td>
+          <td style="padding:7px 8px;">${escapeHtml(k.Kehadiran)}${k.Pejabat_Hadir_Mewakili ? ' (' + escapeHtml(k.Pejabat_Hadir_Mewakili) + ')' : ''}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" style="padding:18px; text-align:center; color:#94A3B8;">Belum ada kegiatan yang diikuti pada periode ini.</td></tr>';
+
+      const wrapper = document.createElement('div');
+      wrapper.style.background = '#FFFFFF';
+      wrapper.style.padding = '16px';
+      wrapper.style.color = '#111827';
+      wrapper.style.fontFamily = '"Plus Jakarta Sans", sans-serif';
+      wrapper.innerHTML = `
+        <div style="text-align:center; padding-bottom:12px; border-bottom:1px solid #CBD5E1; margin-bottom:14px;">
+          <h3 style="font-size:15px; font-weight:800; margin:0; text-transform:uppercase;">REKAPITULASI KEGIATAN PENUGASAN PEGAWAI</h3>
+          <p style="font-size:11px; color:#475569; margin:4px 0 0;">Periode: <strong>${escapeHtml(periodText)}</strong></p>
+        </div>
+        <table style="width:100%; font-size:11px; margin-bottom:14px;">
+          <tr>
+            <td style="width:130px; padding:2px 0; color:#64748B;">Nama Pegawai</td>
+            <td style="padding:2px 0; font-weight:700;">: ${escapeHtml(rec.nama)}</td>
+            <td style="width:120px; padding:2px 0; color:#64748B;">Dalam Daerah</td>
+            <td style="padding:2px 0; font-weight:700;">: ${rec.dalam} Kegiatan</td>
+          </tr>
+          <tr>
+            <td style="padding:2px 0; color:#64748B;">NIP</td>
+            <td style="padding:2px 0; font-family:monospace;">: ${escapeHtml(rec.nip)}</td>
+            <td style="padding:2px 0; color:#64748B;">Luar Daerah</td>
+            <td style="padding:2px 0; font-weight:700;">: ${rec.luar} Kegiatan</td>
+          </tr>
+          <tr>
+            <td style="padding:2px 0; color:#64748B;">Jabatan</td>
+            <td style="padding:2px 0;">: ${escapeHtml(rec.jabatan || '-')}</td>
+            <td style="padding:2px 0; color:#64748B;">Total Penugasan</td>
+            <td style="padding:2px 0; font-weight:800;">: ${rec.total} Kegiatan</td>
+          </tr>
+        </table>
+        <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+          <thead>
+            <tr style="background:#F8FAFC; border-top:1px solid #CBD5E1; border-bottom:1px solid #CBD5E1;">
+              <th style="padding:8px;">No</th>
+              <th style="padding:8px;">Tanggal &amp; Waktu</th>
+              <th style="padding:8px;">Kategori</th>
+              <th style="padding:8px;">Nama Kegiatan</th>
+              <th style="padding:8px;">Lokasi / Tempat</th>
+              <th style="padding:8px;">Kehadiran</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      showToast('Menyiapkan PDF rincian pegawai...', 'info');
+      html2pdf().set({
+        margin: [10, 10, 10, 10],
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      }).from(wrapper).save()
+        .then(() => showToast(`Berhasil mengunduh ${fileName}`, 'success'))
+        .catch(() => showToast('Gagal membuat PDF pegawai.', 'error'));
+    }
+
+    function exportSinglePegawaiExcel(idx) {
+      const rec = latestPegawaiRecap[idx];
+      if (!rec) return;
+
+      const periodText = formatMonthLabel(selectedMonth);
+      const safeName = rec.nama.replace(/[^a-zA-Z0-9]+/g, '_');
+      const periodSlug = periodText.replace(/\s+/g, '_');
+      const fileName = `Rekap_Penugasan_${safeName}_${periodSlug}.xlsx`;
+
+      const rows = [
+        ['REKAPITULASI KEGIATAN PENUGASAN PEGAWAI'],
+        ['Periode', periodText],
+        ['Nama Pegawai', rec.nama],
+        ['NIP', rec.nip],
+        ['Jabatan', rec.jabatan || '-'],
+        ['Total Dalam Daerah', rec.dalam],
+        ['Total Luar Daerah', rec.luar],
+        ['Total Penugasan', rec.total],
+        [],
+        ['No', 'Tanggal', 'Waktu', 'Kategori Lokasi', 'Nama Kegiatan', 'Lokasi / Tempat Kegiatan', 'Kesiapan Acara', 'Kehadiran', 'Pejabat Hadir / Mewakili']
+      ];
+
+      if (rec.kegiatan.length) {
+        rec.kegiatan.forEach((k, i) => {
+          rows.push([
+            i + 1,
+            formatDateShort(k.Tanggal),
+            formatWaktuDisplay(k.Waktu),
+            k.Kategori_Lokasi,
+            k.Nama_Kegiatan,
+            k.Tempat_Kegiatan,
+            k.Kesiapan_Acara,
+            k.Kehadiran,
+            k.Pejabat_Hadir_Mewakili || '-'
+          ]);
+        });
+      } else {
+        rows.push(['-', 'Belum ada kegiatan yang diikuti pada periode ini', '', '', '', '', '', '', '']);
+      }
+
+      downloadExcelWorkbook([{ name: 'Rincian Penugasan', rows }], fileName);
+    }
+
+    function exportReportExcel(type) {
+      renderReport();
+      const targetType = type || activeReportTab;
+      const periodText = formatMonthLabel(selectedMonth);
+      const periodSlug = periodText.replace(/\s+/g, '_');
+
+      if (targetType === 'pegawai') {
+        const recapRows = latestPegawaiRecap;
+        const summaryRows = [
+          ['LAPORAN REKAPITULASI PENUGASAN PEGAWAI'],
+          ['Periode', periodText],
+          [],
+          ['No', 'Nama Pegawai', 'NIP', 'Jabatan', 'Dalam Daerah', 'Luar Daerah', 'Total Tugas']
+        ];
+
+        let sumDalam = 0, sumLuar = 0, sumTotal = 0;
+        recapRows.forEach((r, idx) => {
+          sumDalam += r.dalam;
+          sumLuar += r.luar;
+          sumTotal += r.total;
+          summaryRows.push([idx + 1, r.nama, r.nip, r.jabatan || '-', r.dalam, r.luar, r.total]);
+        });
+        summaryRows.push(['', 'TOTAL PENUGASAN', '', '', sumDalam, sumLuar, sumTotal]);
+
+        // Sheet 2: Rincian Lengkap Kegiatan per Pegawai (Tanggal, Waktu, Lokasi)
+        const detailRows = [
+          ['RINCIAN KEGIATAN PENUGASAN PER PEGAWAI'],
+          ['Periode', periodText],
+          [],
+          ['No', 'Nama Pegawai', 'NIP', 'Jabatan', 'Tanggal', 'Waktu', 'Kategori Lokasi', 'Nama Kegiatan', 'Lokasi / Tempat Kegiatan', 'Kehadiran', 'Pejabat Hadir / Mewakili']
+        ];
+
+        let rowNum = 1;
+        recapRows.forEach(r => {
+          if (r.kegiatan.length) {
+            r.kegiatan.forEach(k => {
+              detailRows.push([
+                rowNum++,
+                r.nama,
+                r.nip,
+                r.jabatan || '-',
+                formatDateShort(k.Tanggal),
+                formatWaktuDisplay(k.Waktu),
+                k.Kategori_Lokasi,
+                k.Nama_Kegiatan,
+                k.Tempat_Kegiatan,
+                k.Kehadiran,
+                k.Pejabat_Hadir_Mewakili || '-'
+              ]);
+            });
+          } else {
+            detailRows.push([
+              rowNum++,
+              r.nama,
+              r.nip,
+              r.jabatan || '-',
+              '-',
+              '-',
+              '-',
+              'Belum ada penugasan pada periode ini',
+              '-',
+              '-',
+              '-'
+            ]);
           }
         });
+
+        downloadExcelWorkbook(
+          [
+            { name: 'Ringkasan Pegawai', rows: summaryRows },
+            { name: 'Rincian Kegiatan Pegawai', rows: detailRows }
+          ],
+          `Laporan_Penugasan_Pegawai_${periodSlug}.xlsx`
+        );
+      } else {
+        const monthly = getMonthlyAgendas().slice().sort((a, b) => {
+          const cmp = (a.Tanggal || '').localeCompare(b.Tanggal || '');
+          if (cmp !== 0) return cmp;
+          return (a.Waktu || '').localeCompare(b.Waktu || '');
+        });
+
+        const rows = [
+          ['LAPORAN REKAPITULASI KEGIATAN GUBERNUR'],
+          ['Periode', periodText],
+          [],
+          ['No', 'Tanggal', 'Waktu', 'Kategori Lokasi', 'Nama Kegiatan', 'Lokasi / Tempat Kegiatan', 'Staff Petugas', 'Kesiapan Acara', 'Kehadiran', 'Pejabat Hadir / Mewakili', 'Catatan']
+        ];
+
+        monthly.forEach((a, idx) => {
+          rows.push([
+            idx + 1,
+            formatDateShort(a.Tanggal),
+            formatWaktuDisplay(a.Waktu),
+            a.Kategori_Lokasi || '-',
+            a.Nama_Kegiatan || '-',
+            a.Tempat_Kegiatan || '-',
+            a.Staff_Petugas || '-',
+            a.Kesiapan_Acara || '-',
+            a.Kehadiran || '-',
+            getPejabatHadir(a) || '-',
+            a.Catatan || '-'
+          ]);
+        });
+
+        downloadExcelWorkbook(
+          [{ name: 'Rekap Kegiatan Gubernur', rows }],
+          `Laporan_Kegiatan_Gubernur_${periodSlug}.xlsx`
+        );
+      }
     }
 
-    // ==================== MASTER DATA (ADMIN) ====================
-    function populateStaffSelect() {
-      const select = document.getElementById('f-staff-select');
-      if (!select) return;
-      const sorted = [...pegawaiData].sort((a, b) => (a.Nama_Pegawai || '').localeCompare(b.Nama_Pegawai || ''));
-      select.innerHTML = `<option value="">-- Pilih Pegawai (Nama - NIP) --</option>` +
-        sorted.map(p => `<option value="${escapeHtml(p.Nama_Pegawai)}">${escapeHtml(p.Nama_Pegawai)} — NIP. ${escapeHtml(p.NIP || '-')}</option>`).join('');
+    function downloadExcelWorkbook(sheets, fileName) {
+      try {
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          sheets.forEach(s => {
+            const ws = XLSX.utils.aoa_to_sheet(s.rows);
+            // Atur lebar kolom otomatis agar rapi dibuka di Excel
+            const colWidths = [];
+            s.rows.forEach(row => {
+              row.forEach((cell, cIdx) => {
+                const len = String(cell ?? '').length;
+                colWidths[cIdx] = Math.min(48, Math.max(colWidths[cIdx] || 10, len + 3));
+              });
+            });
+            ws['!cols'] = colWidths.map(w => ({ wch: w }));
+            XLSX.utils.book_append_sheet(wb, ws, String(s.name || 'Sheet1').substring(0, 31));
+          });
+          XLSX.writeFile(wb, fileName);
+          showToast(`Berhasil mengekspor ${fileName}`, 'success');
+        } else {
+          // Fallback HTML Excel (.xls) jika CDN SheetJS sedang offline
+          const primary = sheets[0] || { rows: [] };
+          const tableHtml = '<table border="1">' + primary.rows.map(r =>
+            '<tr>' + r.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>'
+          ).join('') + '</table>';
+          const blob = new Blob(['\ufeff' + tableHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName.replace(/\.xlsx$/i, '.xls');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`Berhasil mengekspor ${a.download}`, 'success');
+        }
+      } catch (err) {
+        showToast('Gagal mengekspor Excel: ' + err.message, 'error');
+      }
     }
 
+    // ==================== MASTER PEGAWAI (ADMIN) ====================
     function renderMasterPegawai() {
       const q = (document.getElementById('pegawai-search')?.value || '').toLowerCase();
       const filtered = pegawaiData.filter(p => {
         if (!q) return true;
         return `${p.Nama_Pegawai} ${p.NIP} ${p.Jabatan || ''}`.toLowerCase().includes(q);
-      }).sort((a, b) => (a.Nama_Pegawai || '').localeCompare(b.Nama_Pegawai || ''));
+      });
 
       const badge = document.getElementById('pegawai-count-badge');
       if (badge) badge.textContent = `${filtered.length} pegawai`;
 
       const tbody = document.getElementById('pegawai-table-body');
       if (!tbody) return;
-      tbody.innerHTML = filtered.length ? filtered.map((p, i) => `
+
+      tbody.innerHTML = filtered.length ? filtered.map((p, idx) => `
         <tr class="hover:bg-slate-50/70 transition">
-          <td class="py-3.5 px-4 text-gray-500">${i + 1}</td>
+          <td class="py-3.5 px-4 text-gray-500">${idx + 1}</td>
           <td class="py-3.5 px-4 font-bold text-gray-900">${escapeHtml(p.Nama_Pegawai)}</td>
-          <td class="py-3.5 px-4 font-mono text-gray-600">${escapeHtml(p.NIP || '-')}</td>
+          <td class="py-3.5 px-4 font-mono text-gray-600">${escapeHtml(p.NIP)}</td>
           <td class="py-3.5 px-4 text-gray-700">${escapeHtml(p.Jabatan || '-')}</td>
           <td class="py-3.5 px-4 text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5EE] text-[#2E7D4F]">${escapeHtml(p.Status || 'Aktif')}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${escapeHtml(p.Status || 'Aktif')}</span>
           </td>
           <td class="py-3.5 px-4 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1">
               <button onclick="openPegawaiModal('${p.ID_Pegawai}')" class="p-1.5 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-[#2E7D4F] transition" title="Edit Pegawai">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button onclick="deletePegawaiItem('${p.ID_Pegawai}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-gray-400 hover:text-rose-600 transition" title="Hapus Pegawai">
+              <button onclick="confirmDeletePegawai('${p.ID_Pegawai}', '${escapeHtml(p.Nama_Pegawai)}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-gray-500 hover:text-rose-600 transition" title="Hapus Pegawai">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </td>
         </tr>
-      `).join('') : '<tr><td colspan="6" class="py-10 text-center text-gray-400">Belum ada data pegawai. Klik "Tambah Pegawai" untuk memulai.</td></tr>';
+      `).join('') : '<tr><td colspan="6" class="py-10 text-center text-gray-400">Belum ada data pegawai yang sesuai pencarian.</td></tr>';
 
       lucide.createIcons();
     }
 
-    function openPegawaiModal(id = null) {
-      document.getElementById('form-pegawai').reset();
+    function openPegawaiModal(id) {
+      const form = document.getElementById('form-pegawai');
+      form.reset();
       const titleEl = document.getElementById('modal-pegawai-title');
       const btnEl = document.getElementById('btn-save-pegawai');
 
       if (id) {
-        const p = pegawaiData.find(item => item.ID_Pegawai === id);
-        if (!p) return;
-        document.getElementById('peg-id').value = p.ID_Pegawai;
-        document.getElementById('peg-nama').value = p.Nama_Pegawai || '';
-        document.getElementById('peg-nip').value = p.NIP || '';
-        document.getElementById('peg-jabatan').value = p.Jabatan || '';
-        if (titleEl) titleEl.textContent = 'Edit Data Pegawai';
-        if (btnEl) btnEl.textContent = 'Simpan Perubahan';
+        const peg = pegawaiData.find(p => p.ID_Pegawai === id);
+        if (!peg) return;
+        titleEl.textContent = 'Edit Data Pegawai';
+        btnEl.textContent = 'Simpan Perubahan';
+        document.getElementById('peg-id').value = peg.ID_Pegawai;
+        document.getElementById('peg-nama').value = peg.Nama_Pegawai || '';
+        document.getElementById('peg-nip').value = peg.NIP || '';
+        document.getElementById('peg-jabatan').value = peg.Jabatan || '';
       } else {
+        titleEl.textContent = 'Tambah Pegawai Baru';
+        btnEl.textContent = 'Simpan Pegawai';
         document.getElementById('peg-id').value = '';
-        if (titleEl) titleEl.textContent = 'Tambah Pegawai Baru';
-        if (btnEl) btnEl.textContent = 'Simpan Pegawai';
       }
+
       document.getElementById('modal-pegawai').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -2634,108 +3077,226 @@
     function savePegawaiForm(e) {
       e.preventDefault();
       const id = document.getElementById('peg-id').value.trim();
-      const isEdit = id !== '';
-      const obj = {
-        ID_Pegawai: id,
-        Nama_Pegawai: document.getElementById('peg-nama').value.trim(),
-        NIP: document.getElementById('peg-nip').value.trim(),
-        Jabatan: document.getElementById('peg-jabatan').value.trim(),
-        Status: 'Aktif'
-      };
+      const nama = document.getElementById('peg-nama').value.trim();
+      const nip = document.getElementById('peg-nip').value.trim();
+      const jabatan = document.getElementById('peg-jabatan').value.trim();
 
-      if (!obj.Nama_Pegawai || !obj.NIP || !obj.Jabatan) {
-        showToast('Nama, NIP, dan Jabatan pegawai wajib diisi.', 'error');
+      if (!nama || !nip || !jabatan) {
+        showToast('Lengkapi Nama, NIP, dan Jabatan pegawai.', 'error');
         return;
       }
 
+      const payload = { ID_Pegawai: id, Nama_Pegawai: nama, NIP: nip, Jabatan: jabatan };
+
       if (IS_PREVIEW) {
-        const dup = pegawaiData.some(p =>
-          String(p.NIP).trim() === obj.NIP && (!isEdit || p.ID_Pegawai !== id)
-        );
+        const dup = pegawaiData.some(p => String(p.NIP).trim() === nip && (!id || p.ID_Pegawai !== id));
         if (dup) {
           showToast('NIP pegawai sudah terdaftar.', 'error');
           return;
         }
-        if (isEdit) {
+        if (id) {
           const idx = pegawaiData.findIndex(p => p.ID_Pegawai === id);
-          if (idx > -1) pegawaiData[idx] = { ...pegawaiData[idx], ...obj };
+          if (idx > -1) {
+            pegawaiData[idx] = { ...pegawaiData[idx], Nama_Pegawai: nama, NIP: nip, Jabatan: jabatan };
+          }
+          showToast('Data pegawai berhasil diperbarui.', 'success');
         } else {
-          obj.ID_Pegawai = 'PEG-' + String(Date.now()).slice(-4);
-          pegawaiData.push(obj);
+          pegawaiData.push({
+            ID_Pegawai: 'PEG-' + String(Date.now()).slice(-4),
+            Nama_Pegawai: nama,
+            NIP: nip,
+            Jabatan: jabatan,
+            Status: 'Aktif'
+          });
+          showToast('Pegawai baru berhasil ditambahkan.', 'success');
         }
         closeModal('modal-pegawai');
         renderAllViews();
-        showToast(isEdit ? 'Perubahan data pegawai disimpan!' : 'Pegawai baru berhasil ditambahkan!', 'success');
       } else {
-        callBackend('savePegawai', obj)
-          .then((res) => {
+        const btn = document.getElementById('btn-save-pegawai');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        callBackend('savePegawai', payload)
+          .then(res => {
+            btn.disabled = false;
+            btn.textContent = 'Simpan Pegawai';
             if (res && res.success) {
               closeModal('modal-pegawai');
+              showToast('Data pegawai berhasil disimpan.', 'success');
               refreshAllData();
-              showToast(isEdit ? 'Perubahan data pegawai disimpan!' : 'Pegawai berhasil disimpan ke Spreadsheet.', 'success');
             } else {
               showToast((res && res.message) || 'Gagal menyimpan pegawai.', 'error');
             }
           })
-          .catch((err) => showToast('Error menyimpan pegawai: ' + err.message, 'error'));
+          .catch(err => {
+            btn.disabled = false;
+            btn.textContent = 'Simpan Pegawai';
+            showToast('Error: ' + err.message, 'error');
+          });
       }
+    }
+
+    function confirmDeletePegawai(id, nama) {
+      openConfirmModal(`Hapus pegawai "${nama}" dari Master Pegawai?`, () => deletePegawaiItem(id));
     }
 
     function deletePegawaiItem(id) {
       if (IS_PREVIEW) {
         pegawaiData = pegawaiData.filter(p => p.ID_Pegawai !== id);
-        renderAllViews();
         showToast('Data pegawai dihapus.', 'info');
+        renderAllViews();
       } else {
-        callBackend('deletePegawai', { id: id })
-          .then(() => {
-            refreshAllData();
-            showToast('Data pegawai dihapus.', 'info');
+        callBackend('deletePegawai', { id })
+          .then(res => {
+            if (res && res.success) {
+              showToast('Data pegawai dihapus.', 'info');
+              refreshAllData();
+            } else {
+              showToast((res && res.message) || 'Gagal menghapus pegawai.', 'error');
+            }
           })
-          .catch((err) => showToast('Error menghapus pegawai: ' + err.message, 'error'));
+          .catch(err => showToast('Error: ' + err.message, 'error'));
       }
     }
 
-    function openUserModal(id = null) {
-      document.getElementById('form-user').reset();
-      const titleEl = document.getElementById('modal-user-title');
-      const btnEl = document.getElementById('btn-save-user');
-      const passInput = document.getElementById('u-password');
-      const passLabel = document.getElementById('u-password-label');
-      const passHint = document.getElementById('u-password-hint');
-      const eyeIcon = document.getElementById('u-eye-icon');
+    // ==================== STAFF PETUGAS (PILIHAN OTOMATIS MASTER PEGAWAI) ====================
+    function populateStaffSelect() {
+      const sel = document.getElementById('f-staff-select');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">-- Pilih Pegawai (Nama - NIP) --</option>' +
+        pegawaiData.map(p => `<option value="${escapeHtml(p.Nama_Pegawai)}">${escapeHtml(p.Nama_Pegawai)} — ${escapeHtml(p.NIP)}</option>`).join('');
+    }
 
-      if (passInput) passInput.type = 'password';
+    function addStaffPetugas() {
+      const sel = document.getElementById('f-staff-select');
+      if (!sel) return;
+      const val = sel.value.trim();
+      if (!val) return;
+      if (currentStaffList.includes(val)) {
+        showToast(`${val} sudah ditambahkan ke daftar Staff Petugas.`, 'info');
+        sel.value = '';
+        return;
+      }
+      currentStaffList.push(val);
+      sel.value = '';
+      renderStaffList();
+    }
+
+    function removeStaffPetugas(idx) {
+      currentStaffList.splice(idx, 1);
+      renderStaffList();
+    }
+
+    function renderStaffList() {
+      const container = document.getElementById('staff-list-container');
+      const badge = document.getElementById('staff-count-badge');
+      if (badge) badge.textContent = `${currentStaffList.length} Staff`;
+      if (!container) return;
+
+      if (!currentStaffList.length) {
+        container.innerHTML = '<span class="text-[11px] text-gray-400 italic">Belum ada staff petugas dipilih.</span>';
+        return;
+      }
+
+      container.innerHTML = currentStaffList.map((name, idx) => {
+        const peg = pegawaiData.find(p => p.Nama_Pegawai.toLowerCase() === name.toLowerCase());
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-gray-800 text-[11px] font-semibold shadow-2xs">
+            <span>${escapeHtml(name)}</span>
+            ${peg && peg.NIP ? `<span class="text-[10px] font-mono text-gray-400">(${escapeHtml(peg.NIP)})</span>` : ''}
+            <button type="button" onclick="removeStaffPetugas(${idx})" class="text-gray-400 hover:text-rose-600 transition" title="Hapus">
+              <i data-lucide="x" class="w-3 h-3"></i>
+            </button>
+          </span>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ==================== MANAJEMEN AKUN PENGGUNA (ADMIN) ====================
+    function renderMasterData() {
+      const container = document.getElementById('master-user-list');
+      if (!container) return;
+
+      container.innerHTML = usersData.length ? usersData.map(u => {
+        const isMainAdmin = String(u.Username).toLowerCase() === 'admin';
+        const roleCls = u.Role === 'Admin'
+          ? 'bg-emerald-100 text-emerald-700'
+          : u.Role === 'Pimpinan'
+            ? 'bg-indigo-100 text-indigo-700'
+            : 'bg-amber-100 text-amber-700';
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-white hover:shadow-soft transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-[#2E7D4F] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                ${escapeHtml((u.Nama_Lengkap || u.Username || 'U').substring(0, 2).toUpperCase())}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-gray-900 truncate">${escapeHtml(u.Nama_Lengkap)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${roleCls}">${escapeHtml(u.Role)}</span>
+                </div>
+                <div class="text-[11px] text-gray-500 mt-0.5 truncate">
+                  Username: <span class="font-mono font-semibold text-gray-700">${escapeHtml(u.Username)}</span>
+                  ${u.Instansi_OPD ? ` &bull; ${escapeHtml(u.Instansi_OPD)}` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openUserModal('${u.ID_User}')" class="p-2 rounded-xl hover:bg-emerald-50 text-gray-500 hover:text-[#2E7D4F] transition" title="Edit Username & Password">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              ${!isMainAdmin ? `
+                <button onclick="confirmDeleteUser('${u.ID_User}', '${escapeHtml(u.Username)}')" class="p-2 rounded-xl hover:bg-rose-50 text-gray-500 hover:text-rose-600 transition" title="Hapus Akun">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="text-xs text-gray-400">Belum ada data akun pengguna.</p>';
+
+      lucide.createIcons();
+    }
+
+    function openUserModal(id) {
+      const form = document.getElementById('form-user');
+      form.reset();
+      const titleEl = document.getElementById('modal-user-title');
+      const passLabel = document.getElementById('u-password-label');
+      const passInput = document.getElementById('u-password');
+      const passHint = document.getElementById('u-password-hint');
+      const btnEl = document.getElementById('btn-save-user');
+
+      passInput.type = 'password';
+      const eyeIcon = document.getElementById('u-eye-icon');
       if (eyeIcon) eyeIcon.setAttribute('data-lucide', 'eye');
 
       if (id) {
         const u = usersData.find(item => item.ID_User === id);
         if (!u) return;
+        titleEl.textContent = 'Edit Akun Pengguna';
+        btnEl.textContent = 'Simpan Perubahan';
+        passLabel.textContent = 'Password Baru (Opsional)';
+        passInput.required = false;
+        passInput.placeholder = 'Kosongkan jika tetap';
+        passHint.classList.remove('hidden');
+
         document.getElementById('u-id').value = u.ID_User;
         document.getElementById('u-nama').value = u.Nama_Lengkap || '';
         document.getElementById('u-username').value = u.Username || '';
+        document.getElementById('u-password').value = '';
         document.getElementById('u-role').value = u.Role || 'Petugas';
         document.getElementById('u-opd').value = u.Instansi_OPD || '';
-        if (passInput) {
-          passInput.value = '';
-          passInput.required = false;
-          passInput.placeholder = 'Kosongkan jika tetap';
-        }
-        if (passLabel) passLabel.textContent = 'Password Baru (Opsional)';
-        if (passHint) passHint.classList.remove('hidden');
-        if (titleEl) titleEl.textContent = 'Edit Akun Pengguna';
-        if (btnEl) btnEl.textContent = 'Simpan Perubahan';
       } else {
+        titleEl.textContent = 'Tambah Akun Pengguna';
+        btnEl.textContent = 'Simpan';
+        passLabel.textContent = 'Password *';
+        passInput.required = true;
+        passInput.placeholder = 'Masukkan password';
+        passHint.classList.add('hidden');
         document.getElementById('u-id').value = '';
-        if (passInput) {
-          passInput.value = '';
-          passInput.required = true;
-          passInput.placeholder = 'Masukkan password';
-        }
-        if (passLabel) passLabel.textContent = 'Password *';
-        if (passHint) passHint.classList.add('hidden');
-        if (titleEl) titleEl.textContent = 'Tambah Akun Pengguna';
-        if (btnEl) btnEl.textContent = 'Simpan';
       }
 
       document.getElementById('modal-user').classList.remove('hidden');
@@ -2745,7 +3306,6 @@
     function toggleUserModalPassword() {
       const input = document.getElementById('u-password');
       const icon = document.getElementById('u-eye-icon');
-      if (!input || !icon) return;
       if (input.type === 'password') {
         input.type = 'text';
         icon.setAttribute('data-lucide', 'eye-off');
@@ -2759,254 +3319,164 @@
     function saveUserForm(e) {
       e.preventDefault();
       const id = document.getElementById('u-id').value.trim();
-      const isEdit = id !== '';
-      const obj = {
-        ID_User: id,
-        Nama_Lengkap: document.getElementById('u-nama').value.trim(),
-        Username: document.getElementById('u-username').value.trim(),
-        Password: document.getElementById('u-password').value.trim(),
-        Role: document.getElementById('u-role').value,
-        Instansi_OPD: document.getElementById('u-opd').value.trim(),
-        Status_Aktif: 'Aktif'
-      };
+      const nama = document.getElementById('u-nama').value.trim();
+      const username = document.getElementById('u-username').value.trim();
+      const password = document.getElementById('u-password').value.trim();
+      const role = document.getElementById('u-role').value;
+      const opd = document.getElementById('u-opd').value.trim();
 
-      if (!obj.Nama_Lengkap || !obj.Username) {
-        showToast('Nama lengkap dan username wajib diisi.', 'error');
+      if (!nama || !username) {
+        showToast('Nama Lengkap dan Username wajib diisi.', 'error');
         return;
       }
-      if (!isEdit && !obj.Password) {
+      if (!id && !password) {
         showToast('Password wajib diisi untuk akun baru.', 'error');
         return;
       }
 
+      const payload = {
+        ID_User: id,
+        Nama_Lengkap: nama,
+        Username: username,
+        Password: password,
+        Role: role,
+        Instansi_OPD: opd
+      };
+
       if (IS_PREVIEW) {
         const dup = usersData.some(u =>
-          String(u.Username).toLowerCase() === obj.Username.toLowerCase() &&
-          (!isEdit || u.ID_User !== id)
+          String(u.Username).toLowerCase() === username.toLowerCase() &&
+          (!id || u.ID_User !== id)
         );
         if (dup) {
           showToast('Username sudah digunakan pengguna lain.', 'error');
           return;
         }
-        if (isEdit) {
+        if (id) {
           const idx = usersData.findIndex(u => u.ID_User === id);
           if (idx > -1) {
-            const keptPass = obj.Password || usersData[idx].Password;
-            usersData[idx] = { ...usersData[idx], ...obj, Password: keptPass };
-            if (currentUser && currentUser.ID_User === id) {
-              currentUser = { ...usersData[idx] };
-              try { sessionStorage.setItem('sigub_user', JSON.stringify(currentUser)); } catch (err) {}
-            }
+            usersData[idx] = {
+              ...usersData[idx],
+              Nama_Lengkap: nama,
+              Username: username,
+              Password: password || usersData[idx].Password,
+              Role: role,
+              Instansi_OPD: opd
+            };
           }
+          showToast('Akun pengguna berhasil diperbarui.', 'success');
         } else {
-          obj.ID_User = 'USR-' + String(Date.now()).slice(-4);
-          usersData.push(obj);
+          usersData.push({
+            ID_User: 'USR-' + String(Date.now()).slice(-4),
+            Username: username,
+            Password: password,
+            Nama_Lengkap: nama,
+            Role: role,
+            Instansi_OPD: opd,
+            Status_Aktif: 'Aktif'
+          });
+          showToast('Akun pengguna baru berhasil ditambahkan.', 'success');
         }
         closeModal('modal-user');
-        renderAllViews();
-        showToast(isEdit ? 'Perubahan akun pengguna disimpan!' : 'Akun pengguna baru berhasil dibuat!', 'success');
+        renderMasterData();
       } else {
-        callBackend('saveUser', obj)
-          .then((res) => {
+        const btn = document.getElementById('btn-save-user');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        callBackend('saveUser', payload)
+          .then(res => {
+            btn.disabled = false;
+            btn.textContent = 'Simpan';
             if (res && res.success) {
               closeModal('modal-user');
+              showToast('Akun pengguna berhasil disimpan.', 'success');
               refreshAllData();
-              showToast(isEdit ? 'Perubahan akun pengguna disimpan!' : 'Akun pengguna berhasil dibuat.', 'success');
             } else {
               showToast((res && res.message) || 'Gagal menyimpan akun.', 'error');
             }
           })
-          .catch((err) => showToast('Error menyimpan akun: ' + err.message, 'error'));
+          .catch(err => {
+            btn.disabled = false;
+            btn.textContent = 'Simpan';
+            showToast('Error: ' + err.message, 'error');
+          });
       }
+    }
+
+    function confirmDeleteUser(id, username) {
+      openConfirmModal(`Hapus akun pengguna "${username}"?`, () => deleteUserItem(id));
     }
 
     function deleteUserItem(id) {
       if (IS_PREVIEW) {
         usersData = usersData.filter(u => u.ID_User !== id);
-        renderAllViews();
-        showToast('Akun dihapus.', 'info');
+        showToast('Akun pengguna dihapus.', 'info');
+        renderMasterData();
       } else {
-        callBackend('deleteUser', { id: id })
-          .then((res) => {
+        callBackend('deleteUser', { id })
+          .then(res => {
             if (res && res.success) {
+              showToast('Akun pengguna dihapus.', 'info');
               refreshAllData();
-              showToast('Akun dihapus.', 'info');
             } else {
               showToast((res && res.message) || 'Gagal menghapus akun.', 'error');
             }
           })
-          .catch((err) => showToast('Error menghapus akun: ' + err.message, 'error'));
+          .catch(err => showToast('Error: ' + err.message, 'error'));
       }
     }
 
-    function populateOpdDatalist() {
-      const dl = document.getElementById('opd-datalist');
-      if (!dl) return;
-      dl.innerHTML = opdData.map(o => `<option value="${escapeHtml(o.Nama_OPD)}">`).join('');
-    }
-
-    function renderMasterData() {
-      const userListEl = document.getElementById('master-user-list');
-      if (userListEl) {
-        userListEl.innerHTML = usersData.map(u => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-gray-900 truncate">${escapeHtml(u.Nama_Lengkap)} <span class="font-normal text-gray-400">(@${escapeHtml(u.Username)})</span></div>
-              <div class="text-[11px] text-gray-500 truncate">${escapeHtml(u.Role)} • ${escapeHtml(u.Instansi_OPD || '-')}</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              ${u.Username.toLowerCase() === 'admin' ? '<span class="text-[10px] font-bold text-[#2E7D4F] px-2 py-0.5 bg-[#E8F5EE] rounded-full mr-1">Utama</span>' : ''}
-              <button onclick="openUserModal('${u.ID_User}')" class="p-1.5 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-[#2E7D4F] transition" title="Edit Username & Password">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-              ${u.Username.toLowerCase() !== 'admin' ? `<button onclick="deleteUserItem('${u.ID_User}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-gray-400 hover:text-rose-600 transition" title="Hapus Akun"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
-            </div>
-          </div>
-        `).join('');
+    // ==================== INPUT WAKTU ANGKA (WIB / WITA / WIT) ====================
+    function parseWaktuParts(waktuStr) {
+      const str = String(waktuStr || '').trim();
+      const match = str.match(/^(\d{1,2}):(\d{1,2})(?:\s*(WIB|WITA|WIT))?/i);
+      if (match) {
+        const jam = String(Math.min(23, Math.max(0, parseInt(match[1], 10)))).padStart(2, '0');
+        const menit = String(Math.min(59, Math.max(0, parseInt(match[2], 10)))).padStart(2, '0');
+        const zona = (match[3] || 'WIB').toUpperCase();
+        return { jam, menit, zona };
       }
-
-      renderReportSettingsForm();
-      lucide.createIcons();
+      return { jam: '09', menit: '00', zona: 'WIB' };
     }
 
-    function renderReportSettingsForm() {
-      const s = reportSettings || DEFAULT_REPORT_SETTINGS;
-      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-      setVal('set-kop-instansi', s.Kop_Instansi);
-      setVal('set-kop-unit', s.Kop_Unit);
-      setVal('set-kop-alamat', s.Kop_Alamat);
-      setVal('set-ttd-kota', s.TTD_Kota);
-      setVal('set-ttd-jabatan', s.TTD_Jabatan);
-      setVal('set-ttd-nama', s.TTD_Nama);
-      setVal('set-ttd-pangkat', s.TTD_Pangkat);
-      setVal('set-ttd-nip', s.TTD_NIP);
+    function formatWaktuDisplay(waktuStr) {
+      if (!waktuStr || String(waktuStr).trim() === '') return '-';
+      const p = parseWaktuParts(waktuStr);
+      return `${p.jam}:${p.menit} ${p.zona}`;
+    }
 
-      const prev = document.getElementById('set-kop-logo-preview');
-      const btnClear = document.getElementById('btn-clear-kop-logo');
-      if (s.Kop_Logo && prev) {
-        prev.src = s.Kop_Logo;
-        prev.classList.remove('hidden');
-        if (btnClear) btnClear.classList.remove('hidden');
-      } else if (prev) {
-        prev.classList.add('hidden');
-        if (btnClear) btnClear.classList.add('hidden');
+    function buildWaktuString() {
+      const jamEl = document.getElementById('f-jam');
+      const menitEl = document.getElementById('f-menit');
+      const zonaEl = document.getElementById('f-zona');
+      const j = Math.min(23, Math.max(0, parseInt(jamEl?.value || '0', 10) || 0));
+      const m = Math.min(59, Math.max(0, parseInt(menitEl?.value || '0', 10) || 0));
+      const z = (zonaEl?.value || 'WIB').toUpperCase();
+      return `${String(j).padStart(2, '0')}:${String(m).padStart(2, '0')} ${z}`;
+    }
+
+    function sanitizeTimeInput(inputEl, maxVal, padOnBlur) {
+      let digits = String(inputEl.value || '').replace(/\D/g, '').slice(0, 2);
+      if (digits !== '') {
+        let num = parseInt(digits, 10);
+        if (num > maxVal) num = maxVal;
+        digits = padOnBlur ? String(num).padStart(2, '0') : String(num);
+      } else if (padOnBlur) {
+        digits = '00';
       }
+      inputEl.value = digits;
+      checkScheduleConflict();
     }
 
-    function handleKopLogoSelect(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        showToast('Ukuran logo maksimal 2MB.', 'error');
-        event.target.value = '';
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingKopLogoBase64 = e.target.result;
-        pendingKopLogoName = file.name;
-        const prev = document.getElementById('set-kop-logo-preview');
-        const btnClear = document.getElementById('btn-clear-kop-logo');
-        if (prev) {
-          prev.src = pendingKopLogoBase64;
-          prev.classList.remove('hidden');
-        }
-        if (btnClear) btnClear.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearKopLogo() {
-      pendingKopLogoBase64 = '';
-      pendingKopLogoName = null;
-      reportSettings.Kop_Logo = '';
-      const fileInput = document.getElementById('set-kop-logo-file');
-      if (fileInput) fileInput.value = '';
-      const prev = document.getElementById('set-kop-logo-preview');
-      const btnClear = document.getElementById('btn-clear-kop-logo');
-      if (prev) prev.classList.add('hidden');
-      if (btnClear) btnClear.classList.add('hidden');
-    }
-
-    function saveReportSettingsForm(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-save-settings');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Menyimpan...';
-      }
-
-      const payload = {
-        Kop_Instansi: document.getElementById('set-kop-instansi').value.trim(),
-        Kop_Unit: document.getElementById('set-kop-unit').value.trim(),
-        Kop_Alamat: document.getElementById('set-kop-alamat').value.trim(),
-        Kop_Logo: pendingKopLogoBase64 !== null ? pendingKopLogoBase64 : (reportSettings.Kop_Logo || ''),
-        TTD_Kota: document.getElementById('set-ttd-kota').value.trim(),
-        TTD_Jabatan: document.getElementById('set-ttd-jabatan').value.trim(),
-        TTD_Nama: document.getElementById('set-ttd-nama').value.trim(),
-        TTD_Pangkat: document.getElementById('set-ttd-pangkat').value.trim(),
-        TTD_NIP: document.getElementById('set-ttd-nip').value.trim(),
-        logoBase64: (pendingKopLogoBase64 && pendingKopLogoBase64.indexOf('data:image') === 0) ? pendingKopLogoBase64 : null,
-        logoName: pendingKopLogoName
-      };
-
-      const resetBtn = () => {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Kop &amp; TTD Pimpinan</span>';
-          lucide.createIcons();
-        }
-      };
-
-      if (IS_PREVIEW) {
-        setTimeout(() => {
-          reportSettings = {
-            Kop_Instansi: payload.Kop_Instansi,
-            Kop_Unit: payload.Kop_Unit,
-            Kop_Alamat: payload.Kop_Alamat,
-            Kop_Logo: payload.Kop_Logo,
-            TTD_Kota: payload.TTD_Kota,
-            TTD_Jabatan: payload.TTD_Jabatan,
-            TTD_Nama: payload.TTD_Nama,
-            TTD_Pangkat: payload.TTD_Pangkat,
-            TTD_NIP: payload.TTD_NIP
-          };
-          pendingKopLogoBase64 = null;
-          pendingKopLogoName = null;
-          try { localStorage.setItem('sigub_report_settings', JSON.stringify(reportSettings)); } catch (err) {}
-          resetBtn();
-          renderAllViews();
-          showToast('Pengaturan Kop Surat & TTD Pimpinan berhasil disimpan!', 'success');
-        }, 200);
-      } else {
-        callBackend('saveReportSettings', payload)
-          .then((res) => {
-            resetBtn();
-            if (res && res.success) {
-              pendingKopLogoBase64 = null;
-              pendingKopLogoName = null;
-              refreshAllData();
-              showToast('Pengaturan Kop Surat & TTD Pimpinan tersimpan di Google Sheets!', 'success');
-            } else {
-              showToast((res && res.message) || 'Gagal menyimpan pengaturan laporan.', 'error');
-            }
-          })
-          .catch((err) => {
-            resetBtn();
-            showToast('Error menyimpan pengaturan: ' + err.message, 'error');
-          });
-      }
-    }
-
-    // ==================== AGENDA CRUD MODAL & STAFF PETUGAS ====================
-    function openAgendaModal(id = null, defaultCategory = null, defaultDate = null) {
+    // ==================== MODAL AGENDA (TAMBAH / EDIT) ====================
+    function openAgendaModal(id, defaultCategory, defaultDate) {
       if (currentUser && currentUser.Role === 'Pimpinan') {
         if (id) openAgendaDetailModal(id);
         return;
       }
 
-      document.getElementById('form-agenda').reset();
-      document.getElementById('conflict-warning').classList.add('hidden');
+      const form = document.getElementById('form-agenda');
+      form.reset();
       pendingPhotoBase64 = null;
       pendingPhotoName = null;
       currentStaffList = [];
@@ -3014,30 +3484,35 @@
 
       const previewImg = document.getElementById('f-foto-preview');
       const fotoStatus = document.getElementById('f-foto-status');
-      const titleEl = document.getElementById('modal-agenda-title');
+      const conflictBox = document.getElementById('conflict-warning');
+      if (conflictBox) conflictBox.classList.add('hidden');
 
       if (id) {
         const a = agendaData.find(item => item.ID_Agenda === id);
         if (!a) return;
-        titleEl.textContent = 'Edit Agenda Kegiatan';
+        document.getElementById('modal-agenda-title').textContent = 'Edit Agenda Kegiatan';
         document.getElementById('f-id').value = a.ID_Agenda;
         document.getElementById('f-kategori').value = a.Kategori_Lokasi || 'Dalam Daerah';
         document.getElementById('f-tanggal').value = a.Tanggal || '';
-        document.getElementById('f-waktu').value = a.Waktu || '';
+
+        const wp = parseWaktuParts(a.Waktu);
+        document.getElementById('f-jam').value = wp.jam;
+        document.getElementById('f-menit').value = wp.menit;
+        document.getElementById('f-zona').value = wp.zona;
+
         document.getElementById('f-nama').value = a.Nama_Kegiatan || '';
         document.getElementById('f-tempat').value = a.Tempat_Kegiatan || '';
-        document.getElementById('f-tempuh').value = a.Estimasi_Tempuh || '';
+        currentStaffList = a.Staff_Petugas
+          ? String(a.Staff_Petugas).split(',').map(s => s.trim()).filter(Boolean)
+          : [];
+
         document.getElementById('f-transport').value = a.Moda_Transportasi || 'Mobil Dinas (Darat)';
         document.getElementById('f-titik').value = a.Titik_Kumpul || '';
         document.getElementById('f-kesiapan').value = a.Kesiapan_Acara || 'Belum Dikoordinasikan';
         document.getElementById('f-kehadiran').value = a.Kehadiran || 'Terjadwal';
-        document.getElementById('f-diwakilkan').value = a.Diwakilkan_Oleh || '';
+        document.getElementById('f-diwakilkan').value = getPejabatHadir(a);
         document.getElementById('f-foto-url').value = a.URL_Foto_Dokumentasi || '';
         document.getElementById('f-catatan').value = a.Catatan || '';
-
-        if (a.Staff_Petugas) {
-          currentStaffList = String(a.Staff_Petugas).split(',').map(s => s.trim()).filter(Boolean);
-        }
 
         if (a.URL_Foto_Dokumentasi) {
           previewImg.src = a.URL_Foto_Dokumentasi;
@@ -3048,18 +3523,23 @@
           fotoStatus.textContent = 'Belum ada foto';
         }
       } else {
-        titleEl.textContent = 'Tambah Agenda Baru';
+        document.getElementById('modal-agenda-title').textContent = 'Tambah Agenda Baru';
         document.getElementById('f-id').value = '';
         document.getElementById('f-kategori').value = defaultCategory || 'Dalam Daerah';
-        const fallbackDate = defaultDate || (selectedMonth !== 'ALL' ? `${selectedMonth}-01` : new Date().toISOString().split('T')[0]);
+
+        const today = new Date();
+        const fallbackDate = defaultDate ||
+          (selectedMonth !== 'ALL' ? `${selectedMonth}-01` : `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
         document.getElementById('f-tanggal').value = fallbackDate;
-        document.getElementById('f-waktu').value = '09:00';
+        document.getElementById('f-jam').value = '09';
+        document.getElementById('f-menit').value = '00';
+        document.getElementById('f-zona').value = 'WIB';
         document.getElementById('f-foto-url').value = '';
         previewImg.classList.add('hidden');
         fotoStatus.textContent = 'Belum ada foto';
       }
 
-      renderStaffTags();
+      renderStaffList();
       toggleLuarDaerahFields();
       toggleDiwakilkanField();
       checkScheduleConflict();
@@ -3069,102 +3549,87 @@
     }
 
     function toggleLuarDaerahFields() {
-      const isLuar = document.getElementById('f-kategori').value === 'Luar Daerah';
-      document.getElementById('luar-daerah-box').classList.toggle('hidden', !isLuar);
+      const kat = document.getElementById('f-kategori').value;
+      document.getElementById('luar-daerah-box').classList.toggle('hidden', kat !== 'Luar Daerah');
     }
 
     function toggleDiwakilkanField() {
-      const isWakil = document.getElementById('f-kehadiran').value === 'Diwakilkan';
-      document.getElementById('diwakilkan-box').classList.toggle('hidden', !isWakil);
+      const keh = document.getElementById('f-kehadiran').value;
+      const box = document.getElementById('diwakilkan-box');
+      const lbl = document.getElementById('lbl-pejabat-hadir');
+      const inp = document.getElementById('f-diwakilkan');
+      if (!box || !lbl || !inp) return;
+
+      box.classList.remove('hidden');
+      if (keh === 'Diwakilkan') {
+        lbl.textContent = 'Pejabat yang Mewakili (Nama / Jabatan)';
+        inp.placeholder = 'Misal: Wakil Gubernur / Sekda Provinsi / Kepala Dinas';
+        inp.className = 'w-full px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 focus:border-indigo-400 focus:bg-white focus:outline-none transition';
+      } else if (keh === 'Hadir') {
+        lbl.textContent = 'Pejabat yang Hadir (Nama / Jabatan)';
+        inp.placeholder = 'Misal: Gubernur / Wakil Gubernur';
+        inp.className = 'w-full px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 focus:border-[#2E7D4F] focus:bg-white focus:outline-none transition';
+      } else if (keh === 'Tidak Hadir') {
+        lbl.textContent = 'Pejabat yang Hadir / Mewakili (Opsional)';
+        inp.placeholder = 'Kosongkan jika tidak hadir';
+        inp.className = 'w-full px-3.5 py-2.5 rounded-xl bg-[#F1F5F4] border border-transparent focus:border-slate-300 focus:bg-white focus:outline-none transition';
+      } else {
+        lbl.textContent = 'Rencana Pejabat yang Hadir / Mewakili';
+        inp.placeholder = 'Misal: Gubernur / Wakil Gubernur / Sekda Provinsi';
+        inp.className = 'w-full px-3.5 py-2.5 rounded-xl bg-[#F1F5F4] border border-transparent focus:border-[#2E7D4F] focus:bg-white focus:outline-none transition';
+      }
+    }
+
+    function getPejabatHadir(a) {
+      if (!a) return '';
+      return String(a.Pejabat_Hadir_Mewakili || a.Diwakilkan_Oleh || '').trim();
     }
 
     function checkScheduleConflict() {
       const id = document.getElementById('f-id').value;
       const tgl = document.getElementById('f-tanggal').value;
-      const wkt = document.getElementById('f-waktu').value;
+      const jamVal = parseInt(document.getElementById('f-jam').value, 10);
+      const menitVal = parseInt(document.getElementById('f-menit').value, 10);
       const box = document.getElementById('conflict-warning');
-      const text = document.getElementById('conflict-warning-text');
-      if (!tgl || !wkt || !box) return;
+      const txt = document.getElementById('conflict-warning-text');
 
-      const [h1, m1] = wkt.split(':').map(Number);
-      const mins1 = h1 * 60 + m1;
+      if (!tgl || isNaN(jamVal) || isNaN(menitVal)) {
+        box.classList.add('hidden');
+        return;
+      }
 
+      const targetMins = jamVal * 60 + menitVal;
       const conflicts = agendaData.filter(a => {
-        if (a.ID_Agenda === id || a.Tanggal !== tgl || !a.Waktu) return false;
-        const [h2, m2] = a.Waktu.split(':').map(Number);
-        const mins2 = h2 * 60 + m2;
-        return Math.abs(mins1 - mins2) < 90;
+        if (a.ID_Agenda === id || a.Tanggal !== tgl) return false;
+        const p = parseWaktuParts(a.Waktu);
+        const mins = parseInt(p.jam, 10) * 60 + parseInt(p.menit, 10);
+        return Math.abs(mins - targetMins) < 120;
       });
 
       if (conflicts.length) {
-        text.innerHTML = `<strong>Peringatan Bentrok Jadwal:</strong> Berdekatan dengan agenda <em>"${escapeHtml(conflicts[0].Nama_Kegiatan)}"</em> pada pukul ${conflicts[0].Waktu} WIB.`;
+        txt.innerHTML = `<strong>Peringatan Potensi Bentrok:</strong> Terdapat ${conflicts.length} agenda berdekatan pada tanggal ini (${conflicts.map(c => `${formatWaktuDisplay(c.Waktu)} - ${escapeHtml(c.Nama_Kegiatan)}`).join('; ')}).`;
         box.classList.remove('hidden');
       } else {
         box.classList.add('hidden');
       }
     }
 
-    function addStaffPetugas() {
-      const select = document.getElementById('f-staff-select');
-      if (!select) return;
-      const val = select.value.trim();
-      if (!val) return;
-      if (currentStaffList.some(s => s.toLowerCase() === val.toLowerCase())) {
-        showToast('Pegawai tersebut sudah ada dalam daftar staff.', 'info');
-        select.value = '';
-        return;
-      }
-      currentStaffList.push(val);
-      select.value = '';
-      renderStaffTags();
-    }
-
-    function removeStaffPetugas(idx) {
-      currentStaffList.splice(idx, 1);
-      renderStaffTags();
-    }
-
-    function renderStaffTags() {
-      const container = document.getElementById('staff-list-container');
-      const badge = document.getElementById('staff-count-badge');
-      if (badge) badge.textContent = `${currentStaffList.length} Staff`;
-      if (!container) return;
-
-      if (!currentStaffList.length) {
-        container.innerHTML = '<span class="text-[11px] text-gray-400 italic">Belum ada staff petugas dipilih.</span>';
-        return;
-      }
-
-      container.innerHTML = currentStaffList.map((name, idx) => {
-        const peg = pegawaiData.find(p => String(p.Nama_Pegawai).toLowerCase() === name.toLowerCase());
-        const nipLabel = peg && peg.NIP ? ` <span class="text-[10px] text-emerald-700/80 font-mono">(${escapeHtml(peg.NIP)})</span>` : '';
-        return `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-gray-800 text-[11px] font-semibold shadow-2xs">
-            <span>${escapeHtml(name)}${nipLabel}</span>
-            <button type="button" onclick="removeStaffPetugas(${idx})" class="text-gray-400 hover:text-rose-600 transition" title="Hapus">
-              <i data-lucide="x" class="w-3 h-3"></i>
-            </button>
-          </span>
-        `;
-      }).join('');
-      lucide.createIcons();
-    }
-
     function handlePhotoFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
-      if (file.size > 4 * 1024 * 1024) {
-        showToast('Ukuran foto maksimal 4MB.', 'error');
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran foto maksimal 5MB.', 'error');
         event.target.value = '';
         return;
       }
+
       const reader = new FileReader();
       reader.onload = (e) => {
         pendingPhotoBase64 = e.target.result;
         pendingPhotoName = file.name;
-        const preview = document.getElementById('f-foto-preview');
-        preview.src = pendingPhotoBase64;
-        preview.classList.remove('hidden');
+        const previewImg = document.getElementById('f-foto-preview');
+        previewImg.src = pendingPhotoBase64;
+        previewImg.classList.remove('hidden');
         document.getElementById('f-foto-status').textContent = file.name;
       };
       reader.readAsDataURL(file);
@@ -3172,145 +3637,183 @@
 
     function saveAgendaForm(e) {
       e.preventDefault();
-      const btn = document.getElementById('btn-save-agenda');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
       const id = document.getElementById('f-id').value.trim();
-      const isLuar = document.getElementById('f-kategori').value === 'Luar Daerah';
+      const kategori = document.getElementById('f-kategori').value;
+      const tanggal = document.getElementById('f-tanggal').value;
+      const waktu = buildWaktuString();
+      const nama = document.getElementById('f-nama').value.trim();
+      const tempat = document.getElementById('f-tempat').value.trim();
+      const kesiapan = document.getElementById('f-kesiapan').value;
       const kehadiran = document.getElementById('f-kehadiran').value;
+      const pejabatHadir = document.getElementById('f-diwakilkan').value.trim();
+      const transport = kategori === 'Luar Daerah' ? document.getElementById('f-transport').value : '';
+      const titik = kategori === 'Luar Daerah' ? document.getElementById('f-titik').value.trim() : '';
+      const catatan = document.getElementById('f-catatan').value.trim();
+      const existingPhotoUrl = document.getElementById('f-foto-url').value.trim();
+
+      if (!tanggal || !nama || !tempat) {
+        showToast('Tanggal, Nama Kegiatan, dan Tempat wajib diisi.', 'error');
+        return;
+      }
 
       const payload = {
         ID_Agenda: id,
-        Tanggal: document.getElementById('f-tanggal').value,
-        Waktu: document.getElementById('f-waktu').value,
-        Kategori_Lokasi: document.getElementById('f-kategori').value,
-        Nama_Kegiatan: document.getElementById('f-nama').value.trim(),
-        Tempat_Kegiatan: document.getElementById('f-tempat').value.trim(),
+        Tanggal: tanggal,
+        Waktu: waktu,
+        Kategori_Lokasi: kategori,
+        Nama_Kegiatan: nama,
+        Tempat_Kegiatan: tempat,
         Staff_Petugas: currentStaffList.join(', '),
-        Kesiapan_Acara: document.getElementById('f-kesiapan').value,
+        Kesiapan_Acara: kesiapan,
         Kehadiran: kehadiran,
-        Diwakilkan_Oleh: kehadiran === 'Diwakilkan' ? document.getElementById('f-diwakilkan').value.trim() : '',
-        Estimasi_Tempuh: isLuar ? document.getElementById('f-tempuh').value.trim() : '',
-        Moda_Transportasi: isLuar ? document.getElementById('f-transport').value : '',
-        Titik_Kumpul: isLuar ? document.getElementById('f-titik').value.trim() : '',
-        URL_Foto_Dokumentasi: pendingPhotoBase64 ? pendingPhotoBase64 : document.getElementById('f-foto-url').value,
-        Catatan: document.getElementById('f-catatan').value.trim(),
+        Diwakilkan_Oleh: pejabatHadir,
+        Pejabat_Hadir_Mewakili: pejabatHadir,
+        Estimasi_Tempuh: '',
+        Moda_Transportasi: transport,
+        Titik_Kumpul: titik,
+        URL_Foto_Dokumentasi: pendingPhotoBase64 ? pendingPhotoBase64 : existingPhotoUrl,
+        Catatan: catatan,
         Updated_By: currentUser ? currentUser.Username : 'admin',
         photoBase64: pendingPhotoBase64,
         photoName: pendingPhotoName
       };
 
       if (IS_PREVIEW) {
-        setTimeout(() => {
-          if (id) {
-            const idx = agendaData.findIndex(a => a.ID_Agenda === id);
-            if (idx > -1) agendaData[idx] = { ...agendaData[idx], ...payload };
-          } else {
-            payload.ID_Agenda = 'AGD-' + String(Date.now()).slice(-5);
-            agendaData.push(payload);
-          }
-          btn.disabled = false;
-          btn.textContent = 'Simpan Agenda';
-          closeModal('modal-agenda');
-          renderAllViews();
-          showToast(id ? 'Agenda berhasil diperbarui!' : 'Agenda baru berhasil ditambahkan!', 'success');
-        }, 250);
+        if (id) {
+          const idx = agendaData.findIndex(a => a.ID_Agenda === id);
+          if (idx > -1) agendaData[idx] = { ...agendaData[idx], ...payload };
+          showToast('Agenda berhasil diperbarui.', 'success');
+        } else {
+          payload.ID_Agenda = 'AGD-' + String(Date.now()).slice(-6);
+          agendaData.push(payload);
+          showToast('Agenda baru berhasil ditambahkan.', 'success');
+        }
+        closeModal('modal-agenda');
+        renderAllViews();
       } else {
+        const btn = document.getElementById('btn-save-agenda');
+        btn.disabled = true;
+        btn.textContent = pendingPhotoBase64 ? 'Mengunggah Foto & Menyimpan...' : 'Menyimpan...';
+
         callBackend('saveAgenda', payload)
-          .then((res) => {
+          .then(res => {
             btn.disabled = false;
             btn.textContent = 'Simpan Agenda';
             if (res && res.success) {
               closeModal('modal-agenda');
+              showToast('Agenda berhasil disimpan ke Google Sheets & Drive.', 'success');
               refreshAllData();
-              showToast('Agenda tersimpan di Google Sheets & Drive!', 'success');
             } else {
               showToast((res && res.message) || 'Gagal menyimpan agenda.', 'error');
             }
           })
-          .catch((err) => {
+          .catch(err => {
             btn.disabled = false;
             btn.textContent = 'Simpan Agenda';
-            showToast('Error menyimpan: ' + err.message, 'error');
+            showToast('Error: ' + err.message, 'error');
           });
       }
     }
 
-    function confirmDeleteAgenda(id, name) {
-      document.getElementById('confirm-message').textContent = `Hapus agenda "${name}"? Tindakan ini tidak dapat dibatalkan.`;
-      const btnYes = document.getElementById('btn-confirm-yes');
-      btnYes.onclick = () => {
-        closeModal('modal-confirm');
-        if (IS_PREVIEW) {
-          agendaData = agendaData.filter(a => a.ID_Agenda !== id);
-          renderAllViews();
-          showToast('Agenda berhasil dihapus.', 'info');
-        } else {
-          callBackend('deleteAgenda', { id: id, username: currentUser ? currentUser.Username : 'admin' })
-            .then(() => {
-              refreshAllData();
-              showToast('Agenda berhasil dihapus.', 'info');
-            })
-            .catch((err) => showToast('Error menghapus agenda: ' + err.message, 'error'));
-        }
-      };
-      document.getElementById('modal-confirm').classList.remove('hidden');
+    function confirmDeleteAgenda(id, nama) {
+      openConfirmModal(`Hapus agenda "${nama}" secara permanen?`, () => deleteAgendaItem(id));
     }
 
+    function deleteAgendaItem(id) {
+      if (IS_PREVIEW) {
+        agendaData = agendaData.filter(a => a.ID_Agenda !== id);
+        showToast('Agenda berhasil dihapus.', 'info');
+        renderAllViews();
+      } else {
+        callBackend('deleteAgenda', { id, username: currentUser ? currentUser.Username : 'admin' })
+          .then(res => {
+            if (res && res.success) {
+              showToast('Agenda berhasil dihapus.', 'info');
+              refreshAllData();
+            } else {
+              showToast((res && res.message) || 'Gagal menghapus agenda.', 'error');
+            }
+          })
+          .catch(err => showToast('Error: ' + err.message, 'error'));
+      }
+    }
+
+    // ==================== MODAL & UI HELPERS ====================
     function openPhotoModal(url, title) {
       document.getElementById('photo-modal-title').textContent = title || 'Dokumentasi Kegiatan';
       document.getElementById('photo-modal-img').src = url;
       document.getElementById('modal-photo').classList.remove('hidden');
+      lucide.createIcons();
     }
 
-    function closeModal(id) {
-      const el = document.getElementById(id);
+    function openConfirmModal(message, onConfirm) {
+      document.getElementById('confirm-message').textContent = message;
+      const yesBtn = document.getElementById('btn-confirm-yes');
+      yesBtn.onclick = () => {
+        closeModal('modal-confirm');
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
       if (el) el.classList.add('hidden');
     }
 
-    // ==================== UTILITIES ====================
-    function showToast(msg, type = 'info') {
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-[#2E7D4F] text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-800 text-white'
-      };
-      const div = document.createElement('div');
-      div.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in ${colors[type] || colors.info}`;
-      div.textContent = msg;
-      container.appendChild(div);
-      setTimeout(() => {
-        div.style.opacity = '0';
-        div.style.transition = 'opacity 0.3s';
-        setTimeout(() => div.remove(), 300);
-      }, 3200);
-    }
+      if (!container) return;
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const styles = {
+        success: 'bg-[#063B36] text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-gray-900 text-white border-gray-800'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs font-semibold fade-in ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
     }
 
     function formatDateShort(dateStr) {
       if (!dateStr) return '-';
-      const parts = dateStr.split('-').map(Number);
+      const parts = String(dateStr).split('-');
       if (parts.length !== 3) return dateStr;
-      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
     function getKesiapanBadgeClass(status) {
-      if (status === 'Sudah Dikoordinasikan') return 'bg-emerald-100 text-emerald-700';
+      if (status === 'Sudah Dikoordinasikan') return 'bg-green-100 text-green-700';
       if (status === 'Dalam Proses') return 'bg-amber-100 text-amber-700';
       return 'bg-rose-100 text-rose-700';
     }
 
     function getKehadiranBadgeClass(status) {
-      if (status === 'Hadir') return 'bg-[#E8F5EE] text-[#2E7D4F]';
+      if (status === 'Hadir') return 'bg-emerald-100 text-emerald-700';
       if (status === 'Diwakilkan') return 'bg-indigo-100 text-indigo-700';
       if (status === 'Tidak Hadir') return 'bg-rose-100 text-rose-700';
       return 'bg-slate-100 text-slate-600';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
   </script>
 </body>
