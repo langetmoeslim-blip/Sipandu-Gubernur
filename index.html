@@ -431,23 +431,31 @@
             class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-slate-200/70 focus:border-[#2E7D4F] focus:outline-none text-sm shadow-soft transition">
         </div>
 
-        <!-- Global Month Selector (Berlaku untuk Semua Menu) -->
-        <div class="flex items-center relative shrink-0 max-w-[140px] sm:max-w-none">
-          <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-3 pointer-events-none"></i>
-          <select id="global-month-filter" onchange="handleGlobalMonthChange(this.value)" aria-label="Pilih Bulan"
-            class="w-full pl-8 pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
-            <option value="ALL">Semua Bulan</option>
-          </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 pointer-events-none"></i>
+        <!-- Global Month & Year Selectors (Berlaku untuk Semua Menu) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Pilihan Bulan -->
+          <div class="flex items-center relative max-w-[125px] sm:max-w-none">
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-3 pointer-events-none"></i>
+            <select id="global-month-filter" onchange="handleGlobalMonthChange(this.value)" aria-label="Pilih Bulan"
+              class="w-full pl-8 pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
+              <option value="ALL">Semua Bulan</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 pointer-events-none"></i>
+          </div>
+
+          <!-- Pilihan Tahun -->
+          <div class="flex items-center relative max-w-[105px] sm:max-w-none">
+            <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-3 pointer-events-none"></i>
+            <select id="global-year-filter" onchange="handleGlobalYearChange(this.value)" aria-label="Pilih Tahun"
+              class="w-full pl-8 pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
+              <option value="ALL">Semua Tahun</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 pointer-events-none"></i>
+          </div>
         </div>
 
         <!-- Right Controls -->
         <div class="flex items-center gap-2 sm:gap-3">
-          <button id="btn-add-topbar" onclick="openAgendaModal()" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Agenda Baru</span>
-          </button>
-
           <!-- Offline Status Indicator -->
           <span id="network-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200/60">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
@@ -1566,24 +1574,57 @@
 
     /**
      * Jembatan komunikasi universal:
-     * - Jika GAS_API_URL diisi (GitHub / Vercel), kirim POST JSON ke GAS Web App API.
+     * - Jika GAS_API_URL diisi (GitHub / Vercel), kirim POST JSON (tanpa cache) ke GAS Web App API.
+     * - Untuk aksi baca (getInitialData/getAppSettings), otomatis fallback ke GET jika POST gagal.
      * - Jika dijalankan langsung di dalam GAS HTML Service, gunakan google.script.run.
      */
+    function parseGasResponseText(text) {
+      const trimmed = String(text || '').trim();
+      if (!trimmed) throw new Error('Respons server kosong.');
+      if (trimmed.startsWith('<')) {
+        throw new Error('Server Apps Script membalas halaman HTML (bukan JSON). Pastikan Web App di-deploy dengan akses "Anyone" dan URL berakhiran /exec.');
+      }
+      return JSON.parse(trimmed);
+    }
+
     function callBackend(action, payload = {}) {
       return new Promise((resolve, reject) => {
         if (GAS_API_URL && GAS_API_URL.trim() !== '') {
-          fetch(GAS_API_URL.trim(), {
+          const baseUrl = GAS_API_URL.trim();
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          const fetchPost = () => fetch(baseUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: action, payload: payload }),
-            redirect: 'follow'
+            redirect: 'follow',
+            cache: 'no-store'
           })
             .then(res => {
               if (!res.ok) throw new Error('HTTP ' + res.status);
-              return res.json();
+              return res.text();
             })
+            .then(parseGasResponseText);
+
+          fetchPost()
             .then(resolve)
-            .catch(reject);
+            .catch(postErr => {
+              if (action === 'getInitialData' || action === 'getAppSettings' || action === 'ping') {
+                fetch(`${baseUrl}${sep}action=${encodeURIComponent(action)}&_t=${Date.now()}`, {
+                  method: 'GET',
+                  redirect: 'follow',
+                  cache: 'no-store'
+                })
+                  .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.text();
+                  })
+                  .then(parseGasResponseText)
+                  .then(resolve)
+                  .catch(() => reject(postErr));
+              } else {
+                reject(postErr);
+              }
+            });
         } else if (typeof google !== 'undefined' && google.script && google.script.run) {
           const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
           if (action === 'loginUser') runner.loginUser(payload.username, payload.password);
@@ -1624,9 +1665,10 @@
     let currentView = 'dashboard';
     let currentListCategory = 'Dalam Daerah';
     let galleryFilter = 'all';
-    let selectedMonth = '2027-01'; // Default bulan data referensi Excel
-    let miniCalDate = new Date(2027, 0, 1);
-    let fullCalDate = new Date(2027, 0, 1);
+    let selectedMonth = IS_PREVIEW ? '01' : 'ALL'; // 'ALL' atau '01'..'12' (mode deploy default Semua Bulan)
+    let selectedYear = IS_PREVIEW ? '2027' : 'ALL'; // 'ALL' atau 'YYYY' (mode deploy default Semua Tahun)
+    let miniCalDate = IS_PREVIEW ? new Date(2027, 0, 1) : new Date();
+    let fullCalDate = IS_PREVIEW ? new Date(2027, 0, 1) : new Date();
     let selectedCalDateStr = '';
     let pendingPhotoBase64 = null;
     let pendingPhotoName = null;
@@ -1961,7 +2003,7 @@
     }
 
     function downloadPwaServiceWorkerFile() {
-      const swContent = `const CACHE_NAME = 'sipandu-gubernur-v2';
+      const swContent = `const CACHE_NAME = 'sipandu-gubernur-v3';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -1982,6 +2024,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = event.request.url || '';
+  // Jangan pernah cache panggilan API Google Apps Script / Google Drive
+  if (reqUrl.includes('script.google.com') || reqUrl.includes('script.googleusercontent.com')) {
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then((res) => {
@@ -2072,50 +2119,65 @@ self.addEventListener('fetch', (event) => {
       });
 
       const btnInstall = document.getElementById('btn-pwa-install');
-      const btnDismiss = document.getElementById('btn-pwa-dismiss');
       if (btnInstall) {
         btnInstall.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          document.getElementById('pwa-install-banner').classList.add('hidden');
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              showToast('Memasang aplikasi SIPANDU GUBERNUR...', 'success');
+            }
+            deferredPrompt = null;
+            const banner = document.getElementById('pwa-install-banner');
+            if (banner) banner.classList.add('hidden');
+          } else {
+            showToast('Gunakan menu browser (Tambahkan ke Layar Utama / Instal Aplikasi) untuk memasang.', 'info');
+          }
         });
       }
+
+      const btnDismiss = document.getElementById('btn-pwa-dismiss');
       if (btnDismiss) {
         btnDismiss.addEventListener('click', () => {
-          document.getElementById('pwa-install-banner').classList.add('hidden');
+          const banner = document.getElementById('pwa-install-banner');
+          if (banner) banner.classList.add('hidden');
         });
       }
     }
 
     function setupNetworkListeners() {
-      const updateNet = () => {
+      const updateNetUI = () => {
         const pill = document.getElementById('network-pill');
         if (!pill) return;
         if (navigator.onLine) {
           pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200/60';
           pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online';
         } else {
-          pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold border border-amber-200/60';
-          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Offline';
+          pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-semibold border border-rose-200/60';
+          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Offline';
         }
       };
-      window.addEventListener('online', updateNet);
-      window.addEventListener('offline', updateNet);
-      updateNet();
+      updateNetUI();
+      window.addEventListener('online', () => {
+        updateNetUI();
+        showToast('Koneksi internet kembali terhubung.', 'success');
+      });
+      window.addEventListener('offline', () => {
+        updateNetUI();
+        showToast('Anda sedang offline. Beberapa fitur butuh internet.', 'error');
+      });
     }
 
-    // ==================== AUTHENTICATION ====================
+    // ==================== AUTENTIKASI LOGIN ====================
     function quickFillLogin(u, p) {
       document.getElementById('login-username').value = u;
       document.getElementById('login-password').value = p;
-      document.getElementById('login-form').dispatchEvent(new Event('submit'));
     }
 
     function togglePasswordVisibility() {
       const input = document.getElementById('login-password');
       const icon = document.getElementById('eye-icon');
+      if (!input || !icon) return;
       if (input.type === 'password') {
         input.type = 'text';
         icon.setAttribute('data-lucide', 'eye-off');
@@ -2128,54 +2190,160 @@ self.addEventListener('fetch', (event) => {
 
     function handleLogin(e) {
       e.preventDefault();
-      const uname = document.getElementById('login-username').value.trim();
-      const pass = document.getElementById('login-password').value.trim();
-      const btn = document.getElementById('btn-login-submit');
-      btn.disabled = true;
-      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memverifikasi...</span>';
-      lucide.createIcons();
+      const username = (document.getElementById('login-username').value || '').trim();
+      const password = (document.getElementById('login-password').value || '').trim();
+      if (!username || !password) {
+        showToast('Username dan password wajib diisi.', 'error');
+        return;
+      }
 
       if (IS_PREVIEW) {
-        setTimeout(() => {
-          const sourceUsers = usersData.length ? usersData : DUMMY_USERS;
-          const found = sourceUsers.find(u =>
-            String(u.Username).toLowerCase() === uname.toLowerCase() &&
-            String(u.Password) === pass &&
-            String(u.Status_Aktif || 'Aktif').toLowerCase() === 'aktif'
-          );
-          btn.disabled = false;
-          btn.innerHTML = '<span>Masuk ke Aplikasi</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
-          lucide.createIcons();
-
-          if (found) {
-            currentUser = { ...found };
-            try { sessionStorage.setItem('sigub_user', JSON.stringify(currentUser)); } catch (err) {}
-            enterApp();
-            showToast(`Selamat datang, ${currentUser.Nama_Lengkap}!`, 'success');
-          } else {
-            showToast('Username atau password salah. Gunakan tombol akun cepat pada Mode Preview.', 'error');
-          }
-        }, 300);
+        const pool = usersData.length ? usersData : DUMMY_USERS;
+        const found = pool.find(u =>
+          String(u.Username).trim().toLowerCase() === username.toLowerCase() &&
+          String(u.Password).trim() === password
+        );
+        if (!found) {
+          showToast('Username atau password salah. Gunakan tombol akun cepat di atas.', 'error');
+          return;
+        }
+        currentUser = { ...found };
+        try { sessionStorage.setItem('sigub_user', JSON.stringify(currentUser)); } catch (err) {}
+        showToast(`Selamat datang, ${currentUser.Nama_Lengkap}!`, 'success');
+        enterApp();
       } else {
-        callBackend('loginUser', { username: uname, password: pass })
-          .then((res) => {
+        const btn = document.getElementById('btn-login-submit');
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memeriksa akun...</span>';
+        lucide.createIcons();
+
+        callBackend('loginUser', { username, password })
+          .then(res => {
             btn.disabled = false;
             btn.innerHTML = '<span>Masuk ke Aplikasi</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
             lucide.createIcons();
-            if (res && res.success) {
+            if (res && res.success && res.user) {
               currentUser = res.user;
               try { sessionStorage.setItem('sigub_user', JSON.stringify(currentUser)); } catch (err) {}
-              enterApp();
               showToast(`Selamat datang, ${currentUser.Nama_Lengkap}!`, 'success');
+              enterApp();
             } else {
-              showToast((res && res.message) || 'Login gagal.', 'error');
+              showToast((res && res.message) || 'Username atau password salah.', 'error');
+            }
+          })
+          .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = '<span>Masuk ke Aplikasi</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+            lucide.createIcons();
+            showToast('Gagal terhubung ke server: ' + err.message, 'error');
+          });
+      }
+    }
+
+    // ==================== DATA LOADING & NORMALISASI ====================
+    function normalizeDateISO(rawDate) {
+      if (!rawDate) return '';
+      const str = String(rawDate).replace(/^'/, '').trim();
+      if (!str) return '';
+
+      const isoMatch = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+      }
+      const dmyMatch = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+      if (dmyMatch) {
+        return `${dmyMatch[3]}-${String(dmyMatch[2]).padStart(2, '0')}-${String(dmyMatch[1]).padStart(2, '0')}`;
+      }
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return str;
+    }
+
+    function normalizeAgendaRecord(raw, idx) {
+      const a = { ...(raw || {}) };
+      const katRaw = String(a.Kategori_Lokasi || '').trim().toLowerCase();
+      const pejabat = String(a.Pejabat_Hadir_Mewakili || a.Diwakilkan_Oleh || '').trim();
+      return {
+        ...a,
+        ID_Agenda: String(a.ID_Agenda || ('AGD-ROW-' + (idx + 1))).trim(),
+        Tanggal: normalizeDateISO(a.Tanggal),
+        Waktu: String(a.Waktu || '').replace(/^'/, '').trim(),
+        Kategori_Lokasi: katRaw.includes('luar') ? 'Luar Daerah' : 'Dalam Daerah',
+        Nama_Kegiatan: String(a.Nama_Kegiatan || '').trim(),
+        Tempat_Kegiatan: String(a.Tempat_Kegiatan || '').trim(),
+        Staff_Petugas: String(a.Staff_Petugas || '').trim(),
+        Kesiapan_Acara: String(a.Kesiapan_Acara || 'Belum Dikoordinasikan').trim(),
+        Kehadiran: String(a.Kehadiran || 'Terjadwal').trim(),
+        Diwakilkan_Oleh: pejabat,
+        Pejabat_Hadir_Mewakili: pejabat,
+        Moda_Transportasi: String(a.Moda_Transportasi || '').trim(),
+        Titik_Kumpul: String(a.Titik_Kumpul || '').trim(),
+        URL_Foto_Dokumentasi: String(a.URL_Foto_Dokumentasi || '').trim(),
+        Catatan: String(a.Catatan || '').trim()
+      };
+    }
+
+    function refreshAllData() {
+      const statusEl = document.getElementById('sidebar-sync-status');
+      if (statusEl) statusEl.textContent = 'Menyinkronkan...';
+
+      if (IS_PREVIEW) {
+        if (!agendaData.length) agendaData = DUMMY_AGENDAS.map((x, i) => normalizeAgendaRecord(x, i));
+        if (!opdData.length) opdData = DUMMY_OPDS.map(x => ({ ...x }));
+        if (!pegawaiData.length) pegawaiData = DUMMY_PEGAWAIS.map(x => ({ ...x }));
+        if (!usersData.length) usersData = DUMMY_USERS.map(x => ({ ...x }));
+        if (statusEl) statusEl.textContent = `Mode Preview • ${agendaData.length} agenda`;
+        renderAllViews();
+      } else {
+        callBackend('getInitialData')
+          .then((res) => {
+            if (res && res.success) {
+              agendaData = (res.agendas || []).map((x, i) => normalizeAgendaRecord(x, i));
+              opdData = res.opds || [];
+              pegawaiData = res.pegawais || [];
+              usersData = res.users || [];
+              if (res.appSettings) {
+                appSettings = {
+                  App_Name: res.appSettings.App_Name || DEFAULT_APP_SETTINGS.App_Name,
+                  App_Subtitle: res.appSettings.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle,
+                  App_Logo_URL: res.appSettings.App_Logo_URL || ''
+                };
+                saveCachedAppSettings();
+                applyAppBranding();
+              }
+
+              // Jika filter bulan/tahun aktif tidak memiliki data padahal database punya agenda, otomatis alihkan ke Semua Periode
+              if ((selectedMonth !== 'ALL' || selectedYear !== 'ALL') && agendaData.length > 0) {
+                if (getMonthlyAgendas().length === 0) {
+                  selectedMonth = 'ALL';
+                  selectedYear = 'ALL';
+                }
+              }
+
+              // Arahkan kalender ke bulan agenda terbaru jika periode menampilkan semua data
+              const datedAgendas = agendaData.filter(a => /^\d{4}-\d{2}-\d{2}$/.test(a.Tanggal)).sort((a, b) => b.Tanggal.localeCompare(a.Tanggal));
+              if (datedAgendas.length > 0 && selectedMonth === 'ALL' && selectedYear === 'ALL') {
+                const [ly, lm] = datedAgendas[0].Tanggal.split('-').map(Number);
+                if (!isNaN(ly) && !isNaN(lm)) {
+                  miniCalDate = new Date(ly, lm - 1, 1);
+                  fullCalDate = new Date(ly, lm - 1, 1);
+                }
+              }
+
+              if (statusEl) {
+                statusEl.textContent = `Sinkron (${agendaData.length} agenda) • ` + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+              }
+              renderAllViews();
+            } else {
+              if (statusEl) statusEl.textContent = 'Gagal sinkronisasi';
+              showToast('Gagal memuat data: ' + (res ? res.message : 'Respons tidak valid'), 'error');
             }
           })
           .catch((err) => {
-            btn.disabled = false;
-            btn.innerHTML = '<span>Masuk ke Aplikasi</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
-            lucide.createIcons();
-            showToast('Gagal menghubungi server: ' + err.message, 'error');
+            if (statusEl) statusEl.textContent = 'Gagal sinkronisasi';
+            showToast('Error koneksi database: ' + err.message, 'error');
           });
       }
     }
@@ -2216,11 +2384,6 @@ self.addEventListener('fetch', (event) => {
       if (mPeg) { mPeg.classList.toggle('hidden', !isAdmin); mPeg.classList.toggle('flex', isAdmin); }
       if (mMas) { mMas.classList.toggle('hidden', !isAdmin); mMas.classList.toggle('flex', isAdmin); }
 
-      const btnAddTop = document.getElementById('btn-add-topbar');
-      if (btnAddTop) {
-        btnAddTop.classList.add('hidden');
-        btnAddTop.classList.toggle('sm:inline-flex', canEdit);
-      }
       const btnAddList = document.getElementById('btn-add-in-list');
       if (btnAddList) {
         btnAddList.classList.toggle('hidden', !canEdit);
@@ -2233,113 +2396,141 @@ self.addEventListener('fetch', (event) => {
       navigateTo('dashboard');
     }
 
-    // ==================== DATA LOADING ====================
-    function refreshAllData() {
-      const statusEl = document.getElementById('sidebar-sync-status');
-      if (statusEl) statusEl.textContent = 'Menyinkronkan...';
-
-      if (IS_PREVIEW) {
-        if (!agendaData.length) agendaData = DUMMY_AGENDAS.map(x => ({ ...x }));
-        if (!opdData.length) opdData = DUMMY_OPDS.map(x => ({ ...x }));
-        if (!pegawaiData.length) pegawaiData = DUMMY_PEGAWAIS.map(x => ({ ...x }));
-        if (!usersData.length) usersData = DUMMY_USERS.map(x => ({ ...x }));
-        if (statusEl) statusEl.textContent = 'Mode Preview • Lokal';
-        renderAllViews();
-      } else {
-        callBackend('getInitialData')
-          .then((res) => {
-            if (res && res.success) {
-              agendaData = res.agendas || [];
-              opdData = res.opds || [];
-              pegawaiData = res.pegawais || [];
-              usersData = res.users || [];
-              if (res.appSettings) {
-                appSettings = {
-                  App_Name: res.appSettings.App_Name || DEFAULT_APP_SETTINGS.App_Name,
-                  App_Subtitle: res.appSettings.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle,
-                  App_Logo_URL: res.appSettings.App_Logo_URL || ''
-                };
-                saveCachedAppSettings();
-                applyAppBranding();
-              }
-              if (statusEl) statusEl.textContent = 'Tersinkronisasi • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-              renderAllViews();
-            } else {
-              showToast('Gagal memuat data: ' + (res ? res.message : ''), 'error');
-            }
-          })
-          .catch((err) => {
-            if (statusEl) statusEl.textContent = 'Gagal sinkronisasi';
-            showToast('Error koneksi GAS: ' + err.message, 'error');
-          });
-      }
-    }
-
     function renderAllViews() {
       populateMonthFilter();
       populateStaffSelect();
       updateSidebarBadges();
-      renderDashboard();
-      if (currentView === 'dalam' || currentView === 'luar') renderAgendaList();
-      if (currentView === 'kalender') renderFullCalendar();
-      if (currentView === 'galeri') renderGallery();
-      if (currentView === 'laporan') renderReport();
-      if (currentView === 'pegawai') renderMasterPegawai();
-      if (currentView === 'master') renderMasterData();
+
+      if (currentView === 'dashboard') {
+        renderDashboard();
+      } else if (currentView === 'dalam' || currentView === 'luar') {
+        renderAgendaList();
+      } else if (currentView === 'kalender') {
+        renderFullCalendar();
+        if (selectedCalDateStr) selectCalendarDay(selectedCalDateStr);
+      } else if (currentView === 'galeri') {
+        renderGallery();
+      } else if (currentView === 'laporan') {
+        renderReport();
+      } else if (currentView === 'pegawai') {
+        renderMasterPegawai();
+      } else if (currentView === 'master') {
+        renderMasterData();
+      }
+
       lucide.createIcons();
     }
 
-    // ==================== GLOBAL MONTH FILTER ====================
-    function formatMonthLabel(ym) {
-      if (!ym || ym === 'ALL') return 'Semua Bulan';
-      const [y, m] = ym.split('-').map(Number);
-      const d = new Date(y, m - 1, 1);
-      return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    // ==================== GLOBAL MONTH & YEAR FILTER ====================
+    const MONTH_NAMES_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    function formatMonthLabel(monthVal = selectedMonth, yearVal = selectedYear) {
+      // Kompatibilitas jika dipanggil dengan format 'YYYY-MM'
+      if (typeof monthVal === 'string' && /^\d{4}-\d{2}$/.test(monthVal)) {
+        const [y, m] = monthVal.split('-').map(Number);
+        return `${MONTH_NAMES_ID[m - 1] || ''} ${y}`.trim();
+      }
+      const m = monthVal || 'ALL';
+      const y = yearVal || 'ALL';
+      if (m === 'ALL' && y === 'ALL') return 'Semua Periode';
+      if (m === 'ALL' && y !== 'ALL') return `Tahun ${y}`;
+      const mName = MONTH_NAMES_ID[parseInt(m, 10) - 1] || m;
+      if (y === 'ALL') return `${mName} (Semua Tahun)`;
+      return `${mName} ${y}`;
     }
 
     function populateMonthFilter() {
-      const select = document.getElementById('global-month-filter');
-      if (!select) return;
+      const monthSelect = document.getElementById('global-month-filter');
+      const yearSelect = document.getElementById('global-year-filter');
 
-      const monthSet = new Set();
-      const now = new Date();
-      for (let offset = -2; offset <= 1; offset++) {
-        const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-        monthSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      if (monthSelect) {
+        monthSelect.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+          MONTH_NAMES_ID.map((name, idx) => {
+            const val = String(idx + 1).padStart(2, '0');
+            return `<option value="${val}">${name}</option>`;
+          }).join('');
+        monthSelect.value = selectedMonth;
       }
-      agendaData.forEach(a => {
-        if (a.Tanggal && a.Tanggal.length >= 7) {
-          monthSet.add(a.Tanggal.substring(0, 7));
+
+      if (yearSelect) {
+        const yearSet = new Set();
+        const curYear = new Date().getFullYear();
+        for (let y = curYear - 1; y <= curYear + 2; y++) {
+          yearSet.add(String(y));
         }
-      });
-
-      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-      if (selectedMonth !== 'ALL' && !monthSet.has(selectedMonth)) {
-        selectedMonth = sortedMonths[0] || 'ALL';
+        agendaData.forEach(a => {
+          if (a.Tanggal && /^\d{4}/.test(a.Tanggal)) {
+            yearSet.add(a.Tanggal.substring(0, 4));
+          }
+        });
+        const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+        if (selectedYear !== 'ALL' && !yearSet.has(selectedYear)) {
+          selectedYear = 'ALL';
+        }
+        yearSelect.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+          sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+        yearSelect.value = selectedYear;
       }
+    }
 
-      select.innerHTML = `<option value="ALL">Semua Bulan</option>` +
-        sortedMonths.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join('');
-      select.value = selectedMonth;
+    function syncCalendarsToPeriod() {
+      if (selectedYear !== 'ALL' && selectedMonth !== 'ALL') {
+        const y = parseInt(selectedYear, 10);
+        const m = parseInt(selectedMonth, 10);
+        if (!isNaN(y) && !isNaN(m)) {
+          miniCalDate = new Date(y, m - 1, 1);
+          fullCalDate = new Date(y, m - 1, 1);
+        }
+      } else if (selectedYear !== 'ALL') {
+        const y = parseInt(selectedYear, 10);
+        if (!isNaN(y)) {
+          miniCalDate = new Date(y, miniCalDate.getMonth(), 1);
+          fullCalDate = new Date(y, fullCalDate.getMonth(), 1);
+        }
+      } else if (selectedMonth !== 'ALL') {
+        const m = parseInt(selectedMonth, 10);
+        if (!isNaN(m)) {
+          miniCalDate = new Date(miniCalDate.getFullYear(), m - 1, 1);
+          fullCalDate = new Date(fullCalDate.getFullYear(), m - 1, 1);
+        }
+      }
+      selectedCalDateStr = '';
+      const detailBox = document.getElementById('cal-day-detail');
+      if (detailBox) detailBox.classList.add('hidden');
     }
 
     function handleGlobalMonthChange(val) {
-      selectedMonth = val;
-      if (val !== 'ALL') {
-        const [y, m] = val.split('-').map(Number);
-        miniCalDate = new Date(y, m - 1, 1);
-        fullCalDate = new Date(y, m - 1, 1);
-        selectedCalDateStr = '';
-        const detailBox = document.getElementById('cal-day-detail');
-        if (detailBox) detailBox.classList.add('hidden');
+      if (val === 'RESET_ALL') {
+        selectedMonth = 'ALL';
+        selectedYear = 'ALL';
+      } else {
+        selectedMonth = val;
       }
+      syncCalendarsToPeriod();
       renderAllViews();
-      showToast(`Menampilkan agenda: ${formatMonthLabel(val)}`, 'info');
+      showToast(`Menampilkan agenda: ${formatMonthLabel()}`, 'info');
+    }
+
+    function handleGlobalYearChange(val) {
+      selectedYear = val;
+      syncCalendarsToPeriod();
+      renderAllViews();
+      showToast(`Menampilkan agenda: ${formatMonthLabel()}`, 'info');
     }
 
     function getMonthlyAgendas() {
-      if (selectedMonth === 'ALL') return agendaData;
-      return agendaData.filter(a => a.Tanggal && a.Tanggal.startsWith(selectedMonth));
+      return agendaData.filter(a => {
+        if (!a.Tanggal) return selectedMonth === 'ALL' && selectedYear === 'ALL';
+        const parts = String(a.Tanggal).split('-');
+        const y = parts[0] || '';
+        const m = parts[1] || '';
+        if (selectedYear !== 'ALL' && y !== selectedYear) return false;
+        if (selectedMonth !== 'ALL' && m !== selectedMonth) return false;
+        return true;
+      });
     }
 
     // ==================== NAVIGATION ====================
@@ -2506,11 +2697,11 @@ self.addEventListener('fetch', (event) => {
               <span class="truncate">${escapeHtml(a.Tempat_Kegiatan)}</span>
             </div>
           </div>
-          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${getKesiapanBadgeClass(a.Kesiapan_Acara)}">${a.Kesiapan_Acara.split(' ')[0]}</span>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${getKesiapanBadgeClass(a.Kesiapan_Acara)}">${escapeHtml((a.Kesiapan_Acara || 'Belum').split(' ')[0])}</span>
         </div>
       `).join('') : '<p class="text-xs text-gray-400">Belum ada agenda luar daerah pada periode ini.</p>';
 
-      const upcoming = monthly.filter(a => a.Kehadiran === 'Terjadwal').sort((a, b) => a.Tanggal.localeCompare(b.Tanggal)).slice(0, 5);
+      const upcoming = monthly.filter(a => a.Kehadiran === 'Terjadwal').sort((a, b) => (a.Tanggal || '').localeCompare(b.Tanggal || '')).slice(0, 5);
       document.getElementById('upcoming-list').innerHTML = upcoming.length ? upcoming.map(a => `
         <div onclick="openAgendaModal('${a.ID_Agenda}')" class="p-3 rounded-xl border border-slate-100 hover:border-[#2E7D4F]/40 hover:bg-slate-50/60 cursor-pointer transition flex items-start justify-between gap-2.5">
           <div class="min-w-0">
@@ -2600,9 +2791,14 @@ self.addEventListener('fetch', (event) => {
           if (!hay.includes(q)) return false;
         }
         return true;
-      }).sort((a, b) => a.Tanggal.localeCompare(b.Tanggal));
+      }).sort((a, b) => (a.Tanggal || '').localeCompare(b.Tanggal || ''));
 
       document.getElementById('list-count-text').textContent = `${filtered.length} kegiatan (${formatMonthLabel(selectedMonth)})`;
+
+      const otherMonthCount = agendaData.filter(a => a.Kategori_Lokasi === currentListCategory).length;
+      const emptyMonthHint = (filtered.length === 0 && (selectedMonth !== 'ALL' || selectedYear !== 'ALL') && otherMonthCount > 0)
+        ? `<div class="mt-2"><button type="button" onclick="handleGlobalMonthChange('RESET_ALL')" class="px-3.5 py-1.5 rounded-xl bg-[#E8F5EE] hover:bg-[#2E7D4F] text-[#2E7D4F] hover:text-white text-xs font-semibold transition">Tampilkan Semua Periode (${otherMonthCount} agenda tersedia)</button></div>`
+        : '';
 
       // Desktop Table
       const tbody = document.getElementById('agenda-table-body');
@@ -2650,7 +2846,7 @@ self.addEventListener('fetch', (event) => {
             </div>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="${isLuar ? 8 : 7}" class="py-10 text-center text-gray-400">Tidak ada agenda yang sesuai filter pada periode ini.</td></tr>`;
+      `).join('') : `<tr><td colspan="${isLuar ? 8 : 7}" class="py-10 text-center text-gray-400"><div>Tidak ada agenda yang sesuai filter pada periode ini.</div>${emptyMonthHint}</td></tr>`;
 
       // Mobile Cards
       const mobileBox = document.getElementById('agenda-mobile-cards');
@@ -2679,7 +2875,7 @@ self.addEventListener('fetch', (event) => {
             </div>
           </div>
         </div>
-      `).join('') : '<div class="p-8 text-center text-xs text-gray-400">Tidak ada agenda yang sesuai filter pada periode ini.</div>';
+      `).join('') : `<div class="p-8 text-center text-xs text-gray-400"><div>Tidak ada agenda yang sesuai filter pada periode ini.</div>${emptyMonthHint}</div>`;
 
       lucide.createIcons();
     }
@@ -4283,8 +4479,10 @@ self.addEventListener('fetch', (event) => {
         document.getElementById('f-kategori').value = defaultCategory || 'Dalam Daerah';
 
         const today = new Date();
-        const fallbackDate = defaultDate ||
-          (selectedMonth !== 'ALL' ? `${selectedMonth}-01` : `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+        const fallbackYear = selectedYear !== 'ALL' ? selectedYear : String(today.getFullYear());
+        const fallbackMonth = selectedMonth !== 'ALL' ? selectedMonth : String(today.getMonth() + 1).padStart(2, '0');
+        const fallbackDay = (selectedYear === 'ALL' && selectedMonth === 'ALL') ? String(today.getDate()).padStart(2, '0') : '01';
+        const fallbackDate = defaultDate || `${fallbackYear}-${fallbackMonth}-${fallbackDay}`;
         document.getElementById('f-tanggal').value = fallbackDate;
         document.getElementById('f-jam').value = '09';
         document.getElementById('f-menit').value = '00';
