@@ -409,7 +409,7 @@
     <div class="flex-1 min-w-0 lg:pl-60 flex flex-col min-h-screen pb-20 lg:pb-6">
 
       <!-- TOPBAR -->
-      <header class="sticky top-0 z-20 h-16 lg:h-20 bg-[#F4F7F6]/90 backdrop-blur-md px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-200/50 no-print">
+      <header class="sticky top-0 z-20 h-16 lg:h-20 bg-[#F4F7F6]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-200/50 no-print">
         <!-- Mobile Menu Button & Logo -->
         <div class="flex items-center gap-2 lg:hidden min-w-0">
           <button onclick="toggleMobileDrawer(true)" aria-label="Buka Menu" class="p-2 rounded-xl bg-white border border-slate-200/80 text-gray-700 hover:bg-slate-50 shrink-0 shadow-2xs">
@@ -418,43 +418,35 @@
           <div id="mobile-app-logo" class="w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden rounded-lg">
             <svg class="w-full h-full" aria-label="Logo Aplikasi"><use href="#logo-sipandu"></use></svg>
           </div>
-          <div class="hidden md:block min-w-0 leading-tight">
+          <div class="min-w-0 leading-tight">
             <div id="mobile-app-name" class="font-extrabold text-xs sm:text-sm text-gray-900 truncate">SIPANDU GUBERNUR</div>
             <div class="text-[9px] text-[#2E7D4F] font-semibold truncate">Agenda Pimpinan</div>
           </div>
         </div>
 
         <!-- Global Search Bar (Pill) -->
-        <div class="hidden sm:flex items-center flex-1 min-w-0 max-w-md relative">
+        <div class="hidden sm:flex items-center flex-1 max-w-md relative">
           <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-4"></i>
           <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Cari kegiatan, tempat, atau staff petugas..."
             class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-slate-200/70 focus:border-[#2E7D4F] focus:outline-none text-sm shadow-soft transition">
         </div>
 
-        <!-- Right Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <!-- Global Period Filter: Bulan & Tahun (Berlaku untuk Semua Menu) -->
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <!-- Pilihan Bulan Saja -->
-            <div class="flex items-center relative shrink-0">
-              <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-2.5 sm:left-3 pointer-events-none"></i>
-              <select id="global-month-filter" onchange="handleGlobalMonthChange(this.value)" aria-label="Pilih Bulan"
-                class="max-w-[116px] sm:max-w-none pl-7 sm:pl-8 pr-6 sm:pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
-                <option value="ALL">Semua Bulan</option>
-              </select>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2 sm:right-2.5 pointer-events-none"></i>
-            </div>
+        <!-- Global Month Selector (Berlaku untuk Semua Menu) -->
+        <div class="flex items-center relative shrink-0 max-w-[140px] sm:max-w-none">
+          <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-3 pointer-events-none"></i>
+          <select id="global-month-filter" onchange="handleGlobalMonthChange(this.value)" aria-label="Pilih Bulan"
+            class="w-full pl-8 pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
+            <option value="ALL">Semua Bulan</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 pointer-events-none"></i>
+        </div>
 
-            <!-- Pilihan Tahun (Menggantikan tombol + Agenda Baru) -->
-            <div class="flex items-center relative shrink-0">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-2.5 sm:left-3 pointer-events-none"></i>
-              <select id="global-year-filter" onchange="handleGlobalYearChange(this.value)" aria-label="Pilih Tahun"
-                class="max-w-[84px] sm:max-w-none pl-7 sm:pl-8 pr-6 sm:pr-7 py-2 rounded-full bg-[#E8F5EE]/80 border border-[#2E7D4F]/30 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:bg-white focus:outline-none text-xs font-bold text-[#2E7D4F] shadow-soft cursor-pointer transition appearance-none truncate">
-                <option value="ALL">Semua</option>
-              </select>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#2E7D4F] absolute right-2 sm:right-2.5 pointer-events-none"></i>
-            </div>
-          </div>
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="btn-add-topbar" onclick="openAgendaModal()" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Agenda Baru</span>
+          </button>
 
           <!-- Offline Status Indicator -->
           <span id="network-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200/60">
@@ -1632,9 +1624,7 @@
     let currentView = 'dashboard';
     let currentListCategory = 'Dalam Daerah';
     let galleryFilter = 'all';
-    let selectedYear = '2027';      // Default tahun data referensi Excel
-    let selectedMonthOnly = '01';   // Default bulan (01 = Januari)
-    let selectedMonth = '2027-01';  // Gabungan otomatis tahun & bulan
+    let selectedMonth = '2027-01'; // Default bulan data referensi Excel
     let miniCalDate = new Date(2027, 0, 1);
     let fullCalDate = new Date(2027, 0, 1);
     let selectedCalDateStr = '';
@@ -2226,6 +2216,11 @@ self.addEventListener('fetch', (event) => {
       if (mPeg) { mPeg.classList.toggle('hidden', !isAdmin); mPeg.classList.toggle('flex', isAdmin); }
       if (mMas) { mMas.classList.toggle('hidden', !isAdmin); mMas.classList.toggle('flex', isAdmin); }
 
+      const btnAddTop = document.getElementById('btn-add-topbar');
+      if (btnAddTop) {
+        btnAddTop.classList.add('hidden');
+        btnAddTop.classList.toggle('sm:inline-flex', canEdit);
+      }
       const btnAddList = document.getElementById('btn-add-in-list');
       if (btnAddList) {
         btnAddList.classList.toggle('hidden', !canEdit);
@@ -2294,117 +2289,57 @@ self.addEventListener('fetch', (event) => {
       lucide.createIcons();
     }
 
-    // ==================== GLOBAL MONTH & YEAR FILTER ====================
-    const NAMA_BULAN_LIST = [
-      { value: '01', label: 'Januari' },
-      { value: '02', label: 'Februari' },
-      { value: '03', label: 'Maret' },
-      { value: '04', label: 'April' },
-      { value: '05', label: 'Mei' },
-      { value: '06', label: 'Juni' },
-      { value: '07', label: 'Juli' },
-      { value: '08', label: 'Agustus' },
-      { value: '09', label: 'September' },
-      { value: '10', label: 'Oktober' },
-      { value: '11', label: 'November' },
-      { value: '12', label: 'Desember' }
-    ];
-
-    function syncSelectedMonthKey() {
-      if (selectedYear === 'ALL' && selectedMonthOnly === 'ALL') {
-        selectedMonth = 'ALL';
-      } else if (selectedMonthOnly === 'ALL') {
-        selectedMonth = `${selectedYear}-ALL`;
-      } else if (selectedYear === 'ALL') {
-        selectedMonth = `ALL-${selectedMonthOnly}`;
-      } else {
-        selectedMonth = `${selectedYear}-${selectedMonthOnly}`;
-      }
-    }
-
+    // ==================== GLOBAL MONTH FILTER ====================
     function formatMonthLabel(ym) {
-      if (!ym || ym === 'ALL') return 'Semua Periode';
-      const [y, m] = String(ym).split('-');
-      if (m === 'ALL') return `Tahun ${y}`;
-      const bulanObj = NAMA_BULAN_LIST.find(b => b.value === m);
-      const namaBulan = bulanObj ? bulanObj.label : m;
-      if (y === 'ALL') return `${namaBulan} (Semua Tahun)`;
-      return `${namaBulan} ${y}`;
+      if (!ym || ym === 'ALL') return 'Semua Bulan';
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
     }
 
     function populateMonthFilter() {
-      const monthSelect = document.getElementById('global-month-filter');
-      const yearSelect = document.getElementById('global-year-filter');
-      if (!monthSelect && !yearSelect) return;
+      const select = document.getElementById('global-month-filter');
+      if (!select) return;
 
-      // Isi dropdown Bulan saja (Januari - Desember + Semua Bulan)
-      if (monthSelect) {
-        monthSelect.innerHTML = `<option value="ALL">Semua Bulan</option>` +
-          NAMA_BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join('');
-        monthSelect.value = selectedMonthOnly;
-      }
-
-      // Isi dropdown Tahun (tahun aktif -1 s.d. +1 serta seluruh tahun yang ada pada data agenda)
-      const yearSet = new Set();
+      const monthSet = new Set();
       const now = new Date();
-      for (let offset = -1; offset <= 1; offset++) {
-        yearSet.add(String(now.getFullYear() + offset));
+      for (let offset = -2; offset <= 1; offset++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        monthSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
       }
       agendaData.forEach(a => {
-        if (a.Tanggal && /^\d{4}/.test(String(a.Tanggal))) {
-          yearSet.add(String(a.Tanggal).substring(0, 4));
+        if (a.Tanggal && a.Tanggal.length >= 7) {
+          monthSet.add(a.Tanggal.substring(0, 7));
         }
       });
 
-      const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
-      if (selectedYear !== 'ALL' && !yearSet.has(selectedYear)) {
-        selectedYear = sortedYears[0] || 'ALL';
+      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      if (selectedMonth !== 'ALL' && !monthSet.has(selectedMonth)) {
+        selectedMonth = sortedMonths[0] || 'ALL';
       }
 
-      if (yearSelect) {
-        yearSelect.innerHTML = `<option value="ALL">Semua Tahun</option>` +
-          sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
-        yearSelect.value = selectedYear;
-      }
-
-      syncSelectedMonthKey();
+      select.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+        sortedMonths.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join('');
+      select.value = selectedMonth;
     }
 
     function handleGlobalMonthChange(val) {
-      selectedMonthOnly = val || 'ALL';
-      applyGlobalPeriodChange();
-    }
-
-    function handleGlobalYearChange(val) {
-      selectedYear = val || 'ALL';
-      applyGlobalPeriodChange();
-    }
-
-    function applyGlobalPeriodChange() {
-      syncSelectedMonthKey();
-      if (selectedYear !== 'ALL' || selectedMonthOnly !== 'ALL') {
-        const targetYear = selectedYear !== 'ALL' ? Number(selectedYear) : miniCalDate.getFullYear();
-        const targetMonthIdx = selectedMonthOnly !== 'ALL' ? Number(selectedMonthOnly) - 1 : miniCalDate.getMonth();
-        miniCalDate = new Date(targetYear, targetMonthIdx, 1);
-        fullCalDate = new Date(targetYear, targetMonthIdx, 1);
+      selectedMonth = val;
+      if (val !== 'ALL') {
+        const [y, m] = val.split('-').map(Number);
+        miniCalDate = new Date(y, m - 1, 1);
+        fullCalDate = new Date(y, m - 1, 1);
         selectedCalDateStr = '';
         const detailBox = document.getElementById('cal-day-detail');
         if (detailBox) detailBox.classList.add('hidden');
       }
       renderAllViews();
-      showToast(`Menampilkan agenda: ${formatMonthLabel(selectedMonth)}`, 'info');
+      showToast(`Menampilkan agenda: ${formatMonthLabel(val)}`, 'info');
     }
 
     function getMonthlyAgendas() {
-      return agendaData.filter(a => {
-        if (!a.Tanggal) return selectedYear === 'ALL' && selectedMonthOnly === 'ALL';
-        const parts = String(a.Tanggal).split('-');
-        const y = parts[0] || '';
-        const m = parts[1] || '';
-        if (selectedYear !== 'ALL' && y !== selectedYear) return false;
-        if (selectedMonthOnly !== 'ALL' && m !== selectedMonthOnly) return false;
-        return true;
-      });
+      if (selectedMonth === 'ALL') return agendaData;
+      return agendaData.filter(a => a.Tanggal && a.Tanggal.startsWith(selectedMonth));
     }
 
     // ==================== NAVIGATION ====================
@@ -2685,7 +2620,7 @@ self.addEventListener('fetch', (event) => {
             </div>
           </td>
           <td class="py-3.5 px-4 text-gray-700 font-medium">
-            ${a.Staff_Petugas ? `<div class="text-xs text-gray-800 flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-[#2E7D4F] shrink-0"></i><span class="truncate max-w-[200px]" title="${escapeHtml(a.Staff_Petugas)}">${escapeHtml(a.Staff_Petugas)}</span></div>` : '<span class="text-gray-400">-</span>'}
+            ${a.Staff_Petugas ? `<div class="text-xs text-gray-800 flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-[#2E7D4F] shrink-0"></i><span class="truncate max-w-[200px]" title="${escapeHtml(formatStaffDisplay(a.Staff_Petugas))}">${escapeHtml(formatStaffDisplay(a.Staff_Petugas))}</span></div>` : '<span class="text-gray-400">-</span>'}
           </td>
           ${isLuar ? `
             <td class="py-3.5 px-4 text-[11px] text-gray-600">
@@ -2731,7 +2666,7 @@ self.addEventListener('fetch', (event) => {
           <div class="text-xs text-gray-500 space-y-1">
             <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-gray-400"></i><span>${escapeHtml(a.Tempat_Kegiatan)}</span></div>
             ${getPejabatHadir(a) ? `<div class="flex items-center gap-1.5 ${a.Kehadiran === 'Diwakilkan' ? 'text-indigo-600' : 'text-emerald-700'} font-medium"><i data-lucide="user-check" class="w-3.5 h-3.5"></i><span>${a.Kehadiran === 'Diwakilkan' ? 'Diwakilkan: ' : 'Pejabat Hadir: '}${escapeHtml(getPejabatHadir(a))}</span></div>` : ''}
-            ${a.Staff_Petugas ? `<div class="flex items-center gap-1.5 text-[#2E7D4F]"><i data-lucide="users" class="w-3.5 h-3.5"></i><span>Staff: ${escapeHtml(a.Staff_Petugas)}</span></div>` : ''}
+            ${a.Staff_Petugas ? `<div class="flex items-center gap-1.5 text-[#2E7D4F]"><i data-lucide="users" class="w-3.5 h-3.5"></i><span>Staff: ${escapeHtml(formatStaffDisplay(a.Staff_Petugas))}</span></div>` : ''}
             ${isLuar && a.Moda_Transportasi ? `<div class="flex items-center gap-1.5 text-amber-700"><i data-lucide="navigation" class="w-3.5 h-3.5"></i><span>${escapeHtml(a.Moda_Transportasi)}${a.Titik_Kumpul ? ' • ' + escapeHtml(a.Titik_Kumpul) : ''}</span></div>` : ''}
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -2807,7 +2742,7 @@ self.addEventListener('fetch', (event) => {
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-100 text-amber-700' : 'bg-[#E8F5EE] text-[#2E7D4F]'}">${a.Kategori_Lokasi}</span>
             </div>
             <div class="text-sm font-bold text-gray-900 mt-1">${escapeHtml(a.Nama_Kegiatan)}</div>
-            <div class="text-xs text-gray-500 mt-0.5">${escapeHtml(a.Tempat_Kegiatan)}${a.Staff_Petugas ? ' &bull; Staff: ' + escapeHtml(a.Staff_Petugas) : ''}</div>
+            <div class="text-xs text-gray-500 mt-0.5">${escapeHtml(a.Tempat_Kegiatan)}${a.Staff_Petugas ? ' &bull; Staff: ' + escapeHtml(formatStaffDisplay(a.Staff_Petugas)) : ''}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${getKesiapanBadgeClass(a.Kesiapan_Acara)}">${a.Kesiapan_Acara}</span>
@@ -2833,9 +2768,7 @@ self.addEventListener('fetch', (event) => {
         }`;
       }
 
-      const staffItems = a.Staff_Petugas
-        ? String(a.Staff_Petugas).split(',').map(s => s.trim()).filter(Boolean)
-        : [];
+      const staffItems = parseStaffPetugasList(a.Staff_Petugas);
 
       const body = document.getElementById('detail-agenda-body');
       body.innerHTML = `
@@ -2969,105 +2902,91 @@ self.addEventListener('fetch', (event) => {
       grid.innerHTML = list.length ? list.map(a => {
         const hasPhoto = !!(a.URL_Foto_Dokumentasi && a.URL_Foto_Dokumentasi.trim() !== '');
         return `
-          <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden flex flex-col hover:shadow-md transition">
-            <div class="relative h-44 bg-slate-100 overflow-hidden">
+          <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden flex flex-col">
+            <div class="h-44 bg-slate-100 relative overflow-hidden flex items-center justify-center">
               ${hasPhoto ? `
-                <img src="${escapeHtml(a.URL_Foto_Dokumentasi)}" alt="${escapeHtml(a.Nama_Kegiatan)}"
-                  onclick="openPhotoModal('${escapeHtml(a.URL_Foto_Dokumentasi)}', '${escapeHtml(a.Nama_Kegiatan)}')"
-                  class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300"
-                  onerror="this.src='https://placehold.co/600x400/E2E8F0/64748B?text=Foto+Tidak+Tersedia'">
+                <img src="${escapeHtml(a.URL_Foto_Dokumentasi)}" alt="${escapeHtml(a.Nama_Kegiatan)}" onclick="openPhotoModal('${escapeHtml(a.URL_Foto_Dokumentasi)}', '${escapeHtml(a.Nama_Kegiatan)}')" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x400/E2E8F0/64748B?text=Foto+Tidak+Tersedia'">
               ` : `
-                <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-1.5 bg-gradient-to-br from-slate-50 to-slate-100">
-                  <i data-lucide="image-off" class="w-8 h-8 text-slate-300"></i>
-                  <span class="text-[11px] font-medium">Belum ada dokumentasi</span>
+                <div class="text-center p-4 text-gray-400">
+                  <i data-lucide="image-off" class="w-8 h-8 mx-auto mb-1.5 opacity-60"></i>
+                  <p class="text-[11px] font-medium">Belum ada foto</p>
                 </div>
               `}
-              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-500 text-white' : 'bg-[#2E7D4F] text-white'}">${escapeHtml(a.Kategori_Lokasi)}</span>
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-500 text-white' : 'bg-[#2E7D4F] text-white'}">${a.Kategori_Lokasi}</span>
             </div>
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div class="p-4 flex-1 flex flex-col justify-between">
               <div>
-                <div class="text-[11px] font-semibold text-[#2E7D4F]">${formatDateShort(a.Tanggal)} &bull; ${escapeHtml(formatWaktuDisplay(a.Waktu))}</div>
-                <h4 class="text-sm font-bold text-gray-900 mt-0.5 line-clamp-2">${escapeHtml(a.Nama_Kegiatan)}</h4>
-                <p class="text-[11px] text-gray-500 mt-1 truncate">${escapeHtml(a.Tempat_Kegiatan || '-')}</p>
+                <div class="text-[11px] font-semibold text-gray-400">${formatDateShort(a.Tanggal)} &bull; ${formatWaktuDisplay(a.Waktu)}</div>
+                <h4 class="text-xs font-bold text-gray-900 mt-1 line-clamp-2">${escapeHtml(a.Nama_Kegiatan)}</h4>
+                <p class="text-[11px] text-gray-500 mt-1 truncate">${escapeHtml(a.Tempat_Kegiatan)}${a.Staff_Petugas ? ' • ' + escapeHtml(formatStaffDisplay(a.Staff_Petugas)) : ''}</p>
               </div>
-              <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hasPhoto ? 'bg-cyan-50 text-cyan-700' : 'bg-amber-50 text-amber-700'}">
-                  ${hasPhoto ? 'Terdokumentasi' : 'Perlu Upload'}
-                </span>
-                <div class="flex items-center gap-1.5">
-                  ${hasPhoto ? `<button onclick="openPhotoModal('${escapeHtml(a.URL_Foto_Dokumentasi)}', '${escapeHtml(a.Nama_Kegiatan)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-gray-700 text-[11px] font-semibold transition">Lihat</button>` : ''}
-                  ${canEdit ? `<button onclick="openAgendaModal('${a.ID_Agenda}')" class="px-2.5 py-1 rounded-lg bg-[#E8F5EE] hover:bg-[#2E7D4F] text-[#2E7D4F] hover:text-white text-[11px] font-semibold transition">${hasPhoto ? 'Ganti' : 'Unggah'}</button>` : ''}
-                </div>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-[10px] font-bold ${hasPhoto ? 'text-emerald-600' : 'text-rose-500'}">${hasPhoto ? 'Terdokumentasi' : 'Perlu Upload Foto'}</span>
+                ${canEdit ? `<button onclick="openAgendaModal('${a.ID_Agenda}')" class="px-2.5 py-1 rounded-lg bg-[#E8F5EE] hover:bg-[#2E7D4F] text-[#2E7D4F] hover:text-white text-[11px] font-semibold transition">${hasPhoto ? 'Ganti Foto' : 'Upload Foto'}</button>` : ''}
               </div>
             </div>
           </div>
         `;
-      }).join('') : '<div class="col-span-full py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-slate-100">Tidak ada kegiatan pada filter dokumentasi ini.</div>';
+      }).join('') : '<div class="col-span-full bg-white rounded-2xl p-10 text-center text-xs text-gray-400">Tidak ada data dokumentasi untuk filter dan periode ini.</div>';
 
       lucide.createIcons();
     }
 
-    // ==================== LAPORAN (REKAPITULASI TERPISAH, PDF & EXCEL) ====================
+    // ==================== LAPORAN TERPISAH (LIHAT & UNDUH PDF) ====================
     function switchReportTab(tab) {
-      activeReportTab = tab === 'pegawai' ? 'pegawai' : 'kegiatan';
-      const isKegiatan = activeReportTab === 'kegiatan';
+      activeReportTab = tab;
+      const sheetKeg = document.getElementById('report-sheet-kegiatan');
+      const sheetPeg = document.getElementById('report-sheet-pegawai');
+      const tabKeg = document.getElementById('rep-tab-kegiatan');
+      const tabPeg = document.getElementById('rep-tab-pegawai');
 
-      const sheetKegiatan = document.getElementById('report-sheet-kegiatan');
-      const sheetPegawai = document.getElementById('report-sheet-pegawai');
-      if (sheetKegiatan) sheetKegiatan.classList.toggle('hidden', !isKegiatan);
-      if (sheetPegawai) sheetPegawai.classList.toggle('hidden', isKegiatan);
+      if (sheetKeg) sheetKeg.classList.toggle('hidden', tab !== 'kegiatan');
+      if (sheetPeg) sheetPeg.classList.toggle('hidden', tab !== 'pegawai');
 
-      const tabKegiatan = document.getElementById('rep-tab-kegiatan');
-      const tabPegawai = document.getElementById('rep-tab-pegawai');
-      if (tabKegiatan) {
-        tabKegiatan.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-          isKegiatan ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
+      if (tabKeg) {
+        tabKeg.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+          tab === 'kegiatan' ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
         }`;
       }
-      if (tabPegawai) {
-        tabPegawai.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-          !isKegiatan ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
+      if (tabPeg) {
+        tabPeg.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+          tab === 'pegawai' ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
         }`;
       }
-
       lucide.createIcons();
     }
 
     function getPegawaiRecapData(monthly) {
-      const map = new Map();
+      const recapMap = new Map();
 
-      // Masukkan seluruh pegawai dari Master Pegawai agar tetap terdata walau 0 tugas
+      // Masukkan seluruh data dari Master Pegawai
       pegawaiData.forEach(p => {
-        const nama = String(p.Nama_Pegawai || '').trim();
-        if (!nama) return;
-        const key = nama.toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, {
-            nama: nama,
-            nip: String(p.NIP || '-').trim() || '-',
-            jabatan: String(p.Jabatan || '').trim(),
-            dalam: 0,
-            luar: 0,
-            total: 0,
-            kegiatan: []
-          });
-        }
+        const key = normalizePegawaiKey(p.Nama_Pegawai);
+        if (!key) return;
+        recapMap.set(key, {
+          nama: p.Nama_Pegawai,
+          nip: p.NIP || '-',
+          jabatan: p.Jabatan || '',
+          dalam: 0,
+          luar: 0,
+          total: 0,
+          kegiatan: []
+        });
       });
 
-      // Hitung penugasan dari daftar agenda pada periode aktif
-      (monthly || []).forEach(a => {
+      // Hitung penugasan & kumpulkan rincian agenda dari periode aktif
+      monthly.forEach(a => {
         if (!a.Staff_Petugas) return;
-        const uniqueNames = new Set();
-        String(a.Staff_Petugas).split(',').forEach(rawName => {
-          const clean = rawName.trim();
-          if (!clean) return;
-          const key = clean.toLowerCase();
-          if (uniqueNames.has(key)) return;
-          uniqueNames.add(key);
+        const staffNames = parseStaffPetugasList(a.Staff_Petugas);
+        const isLuar = a.Kategori_Lokasi === 'Luar Daerah';
 
-          if (!map.has(key)) {
-            map.set(key, {
-              nama: clean,
+        staffNames.forEach(rawName => {
+          const cleanName = rawName.split('—')[0].trim();
+          const key = normalizePegawaiKey(cleanName);
+          if (!key) return;
+          if (!recapMap.has(key)) {
+            recapMap.set(key, {
+              nama: cleanName,
               nip: '-',
               jabatan: '',
               dalam: 0,
@@ -3076,15 +2995,12 @@ self.addEventListener('fetch', (event) => {
               kegiatan: []
             });
           }
-
-          const rec = map.get(key);
-          if (a.Kategori_Lokasi === 'Luar Daerah') {
-            rec.luar += 1;
-          } else {
-            rec.dalam += 1;
-          }
+          const rec = recapMap.get(key);
+          if (isLuar) rec.luar += 1;
+          else rec.dalam += 1;
           rec.total += 1;
           rec.kegiatan.push({
+            ID_Agenda: a.ID_Agenda || '',
             Tanggal: a.Tanggal || '',
             Waktu: a.Waktu || '',
             Kategori_Lokasi: a.Kategori_Lokasi || 'Dalam Daerah',
@@ -3097,16 +3013,16 @@ self.addEventListener('fetch', (event) => {
         });
       });
 
-      const list = Array.from(map.values());
-      list.forEach(rec => {
-        rec.kegiatan.sort((x, y) => {
-          const cmp = (x.Tanggal || '').localeCompare(y.Tanggal || '');
+      // Urutkan kegiatan per pegawai berdasarkan Tanggal & Waktu
+      recapMap.forEach(rec => {
+        rec.kegiatan.sort((a, b) => {
+          const cmp = (a.Tanggal || '').localeCompare(b.Tanggal || '');
           if (cmp !== 0) return cmp;
-          return (x.Waktu || '').localeCompare(y.Waktu || '');
+          return (a.Waktu || '').localeCompare(b.Waktu || '');
         });
       });
 
-      return list.sort((a, b) => {
+      return Array.from(recapMap.values()).sort((a, b) => {
         if (b.total !== a.total) return b.total - a.total;
         return a.nama.localeCompare(b.nama);
       });
@@ -3174,7 +3090,7 @@ self.addEventListener('fetch', (event) => {
             </td>
             <td class="py-2.5 px-3 font-semibold text-gray-900">${escapeHtml(a.Nama_Kegiatan)}</td>
             <td class="py-2.5 px-3 text-gray-700">${escapeHtml(a.Tempat_Kegiatan)}</td>
-            <td class="py-2.5 px-3 text-gray-700">${escapeHtml(a.Staff_Petugas || '-')}</td>
+            <td class="py-2.5 px-3 text-gray-700">${escapeHtml(formatStaffDisplay(a.Staff_Petugas) || '-')}</td>
             <td class="py-2.5 px-3 whitespace-nowrap text-gray-700">${escapeHtml(a.Kesiapan_Acara)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap text-gray-700">${escapeHtml(a.Kehadiran)}</td>
             <td class="py-2.5 px-3 font-medium text-gray-800">${escapeHtml(getPejabatHadir(a) || '-')}</td>
@@ -3587,7 +3503,7 @@ self.addEventListener('fetch', (event) => {
             a.Kategori_Lokasi || '-',
             a.Nama_Kegiatan || '-',
             a.Tempat_Kegiatan || '-',
-            a.Staff_Petugas || '-',
+            formatStaffDisplay(a.Staff_Petugas) || '-',
             a.Kesiapan_Acara || '-',
             a.Kehadiran || '-',
             getPejabatHadir(a) || '-',
@@ -3795,6 +3711,72 @@ self.addEventListener('fetch', (event) => {
     }
 
     // ==================== STAFF PETUGAS OTOMATIS (FORM AGENDA) ====================
+    function normalizePegawaiKey(name) {
+      return String(name || '')
+        .split('—')[0]
+        .trim()
+        .toLowerCase()
+        .replace(/\s*,\s*/g, ', ')
+        .replace(/\s+/g, ' ')
+        .replace(/\.+$/g, '');
+    }
+
+    function isAcademicDegreeToken(token) {
+      const t = String(token || '').trim();
+      if (!t || /\s/.test(t)) return false;
+      // Deteksi gelar akademik bertitik (misal: A.Md, A.Md.Kom, S.E, S.E., S.H, S.Sos, S.STP, M.Si, M.M, Ph.D, Ns.)
+      if (/^(?:[A-Za-z]{1,4}\.){1,4}[A-Za-z]{0,6}\.?$/.test(t)) return true;
+      // Deteksi singkatan gelar umum tanpa titik
+      if (/^(?:SE|SH|ST|SP|MM|MH|MT|MSi|MPd|MA|MSc|MBA|MPH|MARS|MAP|MAB|MAk|MKn|MKom|MKes|MKep|MPsi|MEng|ME|MSos|MIP|SPd|SSos|SIP|SKom|SSi|SPsi|SKM|SSTP|SAk|SM|SAP|SAB|SAg|SHut|SPi|SPt|STP|SIKom|SFarm|SKep|SKed|SGz|AMd|AMa|PhD|Akt|Ak|Apt|Ns|Gr|CA|CPA|Bdn)$/i.test(t)) return true;
+      return false;
+    }
+
+    function parseStaffPetugasList(rawStaffStr) {
+      if (!rawStaffStr) return [];
+      const str = String(rawStaffStr).trim();
+      if (!str) return [];
+
+      // Format baru menggunakan titik koma (;) agar koma gelar tidak memecah nama pegawai
+      if (/[;|\n]/.test(str)) {
+        return str.split(/[;|\n]+/).map(s => s.trim()).filter(Boolean);
+      }
+
+      // Kompatibilitas data lama (terpisah koma) yang mengandung gelar akademik
+      const knownPegawaiKeys = (pegawaiData || [])
+        .map(p => normalizePegawaiKey(p.Nama_Pegawai))
+        .filter(Boolean);
+
+      const tokens = str.split(',').map(s => s.trim()).filter(Boolean);
+      const result = [];
+
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (result.length > 0) {
+          const mergedCandidate = `${result[result.length - 1]}, ${tok}`;
+          const mergedKey = normalizePegawaiKey(mergedCandidate);
+          const tokKey = normalizePegawaiKey(tok);
+          const matchesKnownPegawai = knownPegawaiKeys.some(k =>
+            k === mergedKey || k.startsWith(mergedKey + ',') || k.startsWith(mergedKey + ' ')
+          );
+          const isStandaloneKnownPegawai = knownPegawaiKeys.some(k =>
+            k === tokKey || k.startsWith(tokKey + ',')
+          );
+
+          if (matchesKnownPegawai || (!isStandaloneKnownPegawai && isAcademicDegreeToken(tok))) {
+            result[result.length - 1] = mergedCandidate;
+            continue;
+          }
+        }
+        result.push(tok);
+      }
+
+      return result;
+    }
+
+    function formatStaffDisplay(rawStaffStr) {
+      return parseStaffPetugasList(rawStaffStr).join('; ');
+    }
+
     function populateStaffSelect() {
       const select = document.getElementById('f-staff-select');
       if (!select) return;
@@ -3807,7 +3789,7 @@ self.addEventListener('fetch', (event) => {
       if (!select) return;
       const val = (select.value || '').trim();
       if (!val) return;
-      const alreadyExists = currentStaffList.some(s => s.toLowerCase() === val.toLowerCase());
+      const alreadyExists = currentStaffList.some(s => normalizePegawaiKey(s) === normalizePegawaiKey(val));
       if (alreadyExists) {
         showToast(`${val} sudah ditambahkan.`, 'info');
         select.value = '';
@@ -3835,7 +3817,7 @@ self.addEventListener('fetch', (event) => {
       }
 
       container.innerHTML = currentStaffList.map((name, idx) => {
-        const peg = pegawaiData.find(p => String(p.Nama_Pegawai).trim().toLowerCase() === name.toLowerCase());
+        const peg = pegawaiData.find(p => normalizePegawaiKey(p.Nama_Pegawai) === normalizePegawaiKey(name));
         return `
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-gray-800 text-[11px] font-semibold shadow-2xs">
             <span>${escapeHtml(name)}${peg && peg.NIP ? ` <span class="text-[10px] text-gray-400 font-mono">(${escapeHtml(peg.NIP)})</span>` : ''}</span>
@@ -4277,9 +4259,7 @@ self.addEventListener('fetch', (event) => {
 
         document.getElementById('f-nama').value = a.Nama_Kegiatan || '';
         document.getElementById('f-tempat').value = a.Tempat_Kegiatan || '';
-        currentStaffList = a.Staff_Petugas
-          ? String(a.Staff_Petugas).split(',').map(s => s.trim()).filter(Boolean)
-          : [];
+        currentStaffList = parseStaffPetugasList(a.Staff_Petugas);
 
         document.getElementById('f-transport').value = a.Moda_Transportasi || 'Mobil Dinas (Darat)';
         document.getElementById('f-titik').value = a.Titik_Kumpul || '';
@@ -4303,12 +4283,8 @@ self.addEventListener('fetch', (event) => {
         document.getElementById('f-kategori').value = defaultCategory || 'Dalam Daerah';
 
         const today = new Date();
-        const fbYear = selectedYear !== 'ALL' ? selectedYear : String(today.getFullYear());
-        const fbMonth = selectedMonthOnly !== 'ALL' ? selectedMonthOnly : String(today.getMonth() + 1).padStart(2, '0');
-        const fbDay = (fbYear === String(today.getFullYear()) && fbMonth === String(today.getMonth() + 1).padStart(2, '0'))
-          ? String(today.getDate()).padStart(2, '0')
-          : '01';
-        const fallbackDate = defaultDate || `${fbYear}-${fbMonth}-${fbDay}`;
+        const fallbackDate = defaultDate ||
+          (selectedMonth !== 'ALL' ? `${selectedMonth}-01` : `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
         document.getElementById('f-tanggal').value = fallbackDate;
         document.getElementById('f-jam').value = '09';
         document.getElementById('f-menit').value = '00';
@@ -4446,7 +4422,7 @@ self.addEventListener('fetch', (event) => {
         Kategori_Lokasi: kategori,
         Nama_Kegiatan: nama,
         Tempat_Kegiatan: tempat,
-        Staff_Petugas: currentStaffList.join(', '),
+        Staff_Petugas: currentStaffList.join('; '),
         Kesiapan_Acara: kesiapan,
         Kehadiran: kehadiran,
         Diwakilkan_Oleh: pejabatHadir,
