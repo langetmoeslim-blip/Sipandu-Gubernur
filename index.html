@@ -188,11 +188,11 @@
   <!-- ==================== PWA INSTALL BANNER ==================== -->
   <div id="pwa-install-banner" class="hidden fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-[#063B36] text-white p-4 rounded-2xl shadow-xl border border-emerald-700/40 max-w-sm w-[calc(100%-2rem)] fade-in no-print">
     <div class="flex items-start gap-3">
-      <div class="w-11 h-11 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0">
+      <div id="pwa-banner-logo" class="w-11 h-11 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0 overflow-hidden">
         <svg class="w-full h-full"><use href="#logo-sipandu"></use></svg>
       </div>
       <div class="flex-1">
-        <h4 class="font-bold text-sm">Install SIPANDU GUBERNUR</h4>
+        <h4 id="pwa-banner-title" class="font-bold text-sm">Install SIPANDU GUBERNUR</h4>
         <p class="text-xs text-emerald-100/80 mt-0.5">Pasang di layar utama HP/Desktop untuk akses cepat &amp; mode offline.</p>
         <div class="flex items-center gap-2 mt-3">
           <button id="btn-pwa-install" class="px-3 py-1.5 rounded-xl bg-[#2E7D4F] hover:bg-emerald-600 text-xs font-semibold text-white transition">Install Sekarang</button>
@@ -207,11 +207,11 @@
     <div class="w-full max-w-md bg-white rounded-3xl shadow-card border border-slate-100 p-6 sm:p-8 fade-in">
       <!-- Brand Header -->
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-20 h-20 mb-3 flex items-center justify-center drop-shadow-sm">
-          <svg class="w-full h-full" aria-label="Logo Provinsi Kalimantan Timur"><use href="#logo-sipandu"></use></svg>
+        <div id="login-app-logo" class="w-20 h-20 mb-3 flex items-center justify-center drop-shadow-sm overflow-hidden rounded-2xl">
+          <svg class="w-full h-full" aria-label="Logo Aplikasi"><use href="#logo-sipandu"></use></svg>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">SIPANDU GUBERNUR</h1>
-        <p class="text-xs text-gray-500 mt-1 leading-relaxed max-w-xs">Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur</p>
+        <h1 id="login-app-name" class="text-2xl font-extrabold tracking-tight text-gray-900">SIPANDU GUBERNUR</h1>
+        <p id="login-app-subtitle" class="text-xs text-gray-500 mt-1 leading-relaxed max-w-xs">Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur</p>
       </div>
 
       <!-- Mode Preview Badge -->
@@ -271,12 +271,12 @@
     <aside class="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-white border-r border-slate-100 z-30 no-print">
       <!-- Logo -->
       <div class="h-20 flex items-center gap-2.5 px-4 border-b border-slate-50">
-        <div class="w-11 h-11 flex items-center justify-center shrink-0">
-          <svg class="w-full h-full" aria-label="Logo SIPANDU GUBERNUR"><use href="#logo-sipandu"></use></svg>
+        <div id="sidebar-app-logo" class="w-11 h-11 flex items-center justify-center shrink-0 overflow-hidden rounded-xl">
+          <svg class="w-full h-full" aria-label="Logo Aplikasi"><use href="#logo-sipandu"></use></svg>
         </div>
         <div class="min-w-0">
-          <div class="font-extrabold text-sm tracking-tight text-gray-900 leading-tight truncate">SIPANDU GUBERNUR</div>
-          <div class="text-[10px] font-medium text-[#2E7D4F] mt-0.5 truncate">Kendali Agenda &amp; Kegiatan</div>
+          <div id="sidebar-app-name" class="font-extrabold text-sm tracking-tight text-gray-900 leading-tight truncate">SIPANDU GUBERNUR</div>
+          <div id="sidebar-app-subtitle" class="text-[10px] font-medium text-[#2E7D4F] mt-0.5 truncate">Kendali Agenda &amp; Kegiatan</div>
         </div>
       </div>
 
@@ -306,7 +306,7 @@
           <span class="flex items-center gap-3"><i data-lucide="id-card" class="w-4 h-4 shrink-0"></i><span>Master Pegawai</span></span>
         </button>
         <button onclick="navigateTo('master')" data-nav="master" id="nav-master-desktop" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
-          <span class="flex items-center gap-3"><i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>Manajemen Akun</span></span>
+          <span class="flex items-center gap-3"><i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>Pengaturan &amp; Akun</span></span>
         </button>
       </nav>
 
@@ -323,19 +323,76 @@
       </div>
     </aside>
 
+    <!-- MOBILE SLIDE-OVER DRAWER (AGAR LAPORAN, MASTER PEGAWAI & PENGATURAN MUNCUL DI HP/TABLET) -->
+    <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden no-print">
+      <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+      <div class="relative w-72 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col fade-in">
+        <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="drawer-app-logo" class="w-9 h-9 flex items-center justify-center shrink-0 overflow-hidden rounded-xl">
+              <svg class="w-full h-full"><use href="#logo-sipandu"></use></svg>
+            </div>
+            <div class="min-w-0">
+              <div id="drawer-app-name" class="font-extrabold text-sm text-gray-900 truncate">SIPANDU GUBERNUR</div>
+              <div id="drawer-user-role" class="text-[10px] font-semibold text-[#2E7D4F] truncate">Menu Navigasi</div>
+            </div>
+          </div>
+          <button onclick="toggleMobileDrawer(false)" class="p-1.5 rounded-xl hover:bg-slate-100 text-gray-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+          <button onclick="navigateFromDrawer('dashboard')" data-dnav="dashboard" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Dashboard</span>
+          </button>
+          <button onclick="navigateFromDrawer('dalam')" data-dnav="dalam" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i><span>Dalam Daerah</span>
+          </button>
+          <button onclick="navigateFromDrawer('luar')" data-dnav="luar" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="map-pinned" class="w-4 h-4 shrink-0"></i><span>Luar Daerah</span>
+          </button>
+          <button onclick="navigateFromDrawer('kalender')" data-dnav="kalender" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i><span>Kalender</span>
+          </button>
+          <button onclick="navigateFromDrawer('galeri')" data-dnav="galeri" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="images" class="w-4 h-4 shrink-0"></i><span>Dokumentasi</span>
+          </button>
+          <button onclick="navigateFromDrawer('laporan')" data-dnav="laporan" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>Laporan</span>
+          </button>
+          <button onclick="navigateFromDrawer('pegawai')" data-dnav="pegawai" id="nav-pegawai-mobile" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="id-card" class="w-4 h-4 shrink-0"></i><span>Master Pegawai</span>
+          </button>
+          <button onclick="navigateFromDrawer('master')" data-dnav="master" id="nav-master-mobile" class="dnav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left transition">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>Pengaturan &amp; Akun</span>
+          </button>
+        </nav>
+
+        <div class="p-3 border-t border-slate-100">
+          <button onclick="toggleMobileDrawer(false); refreshAllData();" class="w-full py-2.5 rounded-xl bg-[#E8F5EE] text-[#2E7D4F] text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Segarkan Data</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- MAIN CONTENT WRAPPER -->
     <div class="flex-1 min-w-0 lg:pl-60 flex flex-col min-h-screen pb-20 lg:pb-6">
 
       <!-- TOPBAR -->
       <header class="sticky top-0 z-20 h-16 lg:h-20 bg-[#F4F7F6]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-200/50 no-print">
-        <!-- Mobile Logo -->
+        <!-- Mobile Menu Button & Logo -->
         <div class="flex items-center gap-2 lg:hidden min-w-0">
-          <div class="w-9 h-9 flex items-center justify-center shrink-0">
-            <svg class="w-full h-full" aria-label="Logo SIPANDU GUBERNUR"><use href="#logo-sipandu"></use></svg>
+          <button onclick="toggleMobileDrawer(true)" aria-label="Buka Menu" class="p-2 rounded-xl bg-white border border-slate-200/80 text-gray-700 hover:bg-slate-50 shrink-0 shadow-2xs">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <div id="mobile-app-logo" class="w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden rounded-lg">
+            <svg class="w-full h-full" aria-label="Logo Aplikasi"><use href="#logo-sipandu"></use></svg>
           </div>
           <div class="min-w-0 leading-tight">
-            <div class="font-extrabold text-xs sm:text-sm text-gray-900 truncate">SIPANDU GUBERNUR</div>
-            <div class="text-[9px] text-[#2E7D4F] font-semibold truncate">Kalimantan Timur</div>
+            <div id="mobile-app-name" class="font-extrabold text-xs sm:text-sm text-gray-900 truncate">SIPANDU GUBERNUR</div>
+            <div class="text-[9px] text-[#2E7D4F] font-semibold truncate">Agenda Pimpinan</div>
           </div>
         </div>
 
@@ -861,7 +918,7 @@
                   </tr>
                 </thead>
                 <tbody id="report-pegawai-body" class="divide-y divide-slate-200"></tbody>
-                <tfoot id="report-pegawai-foot" class="bg-slate-50/90 border-t-2 border-slate-300 font-bold text-gray-900"></tfoot>
+                <tfoot id="report-pegawai-foot" class="bg-slate-50 border-t-2 border-slate-300 font-bold"></tfoot>
               </table>
             </div>
           </div>
@@ -877,7 +934,7 @@
                   <span id="pegawai-count-badge" class="text-xs text-gray-500">0 pegawai</span>
                 </div>
                 <h2 class="text-xl font-extrabold text-gray-900 mt-1">Master Pegawai (Nama, NIP &amp; Jabatan)</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Data pegawai otomatis muncul pada pilihan Staff Petugas dan direkap pada laporan penugasan</p>
+                <p class="text-xs text-gray-500">Daftar pegawai ini menjadi pilihan otomatis Staff Petugas dan dasar rekap penugasan laporan</p>
               </div>
               <button onclick="openPegawaiModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold shadow-sm transition">
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -885,12 +942,10 @@
               </button>
             </div>
 
-            <div class="mt-4 pt-4 border-t border-slate-100">
-              <div class="relative max-w-md">
-                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="pegawai-search" oninput="renderMasterPegawai()" placeholder="Cari nama pegawai, NIP, atau jabatan..."
-                  class="w-full pl-10 pr-3 py-2 rounded-xl bg-[#F1F5F4] text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
-              </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 relative max-w-md">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 mt-2"></i>
+              <input type="text" id="pegawai-search" oninput="renderMasterPegawai()" placeholder="Cari nama pegawai, NIP, atau jabatan..."
+                class="w-full pl-10 pr-3 py-2 rounded-xl bg-[#F1F5F4] text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
             </div>
           </div>
 
@@ -913,8 +968,67 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 7: MANAJEMEN AKUN (ADMIN) ==================== -->
+        <!-- ==================== VIEW 7: PENGATURAN & MANAJEMEN AKUN (ADMIN) ==================== -->
         <section id="view-master" class="page-view hidden fade-in space-y-5">
+          <!-- Pengaturan Identitas Aplikasi (Nama & Foto/Logo) -->
+          <div class="bg-white rounded-2xl border border-slate-100 shadow-soft p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F5EE] text-[#2E7D4F]">Pengaturan Aplikasi</span>
+                </div>
+                <h3 class="text-base font-extrabold text-gray-900 mt-1">Identitas, Nama &amp; Foto / Logo Aplikasi</h3>
+                <p class="text-xs text-gray-500">Ubah nama aplikasi dan unggah foto/logo aplikasi yang tampil di halaman login, sidebar, dan ikon PWA.</p>
+              </div>
+              <button type="button" onclick="resetAppLogoDraft()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-gray-700 text-xs font-semibold transition self-start sm:self-auto">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Reset Logo Bawaan</span>
+              </button>
+            </div>
+
+            <form id="form-app-settings" class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
+              <!-- Preview & Upload Foto/Logo Aplikasi -->
+              <div class="md:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-[#F4F7F6] border border-slate-200/70 text-center space-y-3">
+                <div id="set-logo-preview" class="w-24 h-24 rounded-2xl bg-white border border-slate-200 shadow-soft flex items-center justify-center p-2 overflow-hidden">
+                  <svg class="w-full h-full"><use href="#logo-sipandu"></use></svg>
+                </div>
+                <div class="space-y-1">
+                  <div class="font-bold text-gray-800">Foto / Logo Aplikasi</div>
+                  <div id="set-logo-status" class="text-[11px] text-gray-500">Menggunakan logo bawaan</div>
+                </div>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-[#2E7D4F] border border-emerald-200 font-semibold transition shadow-2xs">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                  <span>Pilih Foto / Logo</span>
+                  <input type="file" id="set-app-logo-file" accept="image/*" onchange="handleAppLogoFileSelect(event)" class="hidden">
+                </label>
+                <p class="text-[10px] text-gray-400">Format PNG / JPG / SVG, maks. 2MB</p>
+              </div>
+
+              <!-- Input Nama & Subjudul Aplikasi -->
+              <div class="md:col-span-8 flex flex-col justify-between space-y-4">
+                <div class="space-y-3.5">
+                  <div>
+                    <label class="block font-semibold text-gray-700 mb-1.5">Nama Aplikasi *</label>
+                    <input type="text" id="set-app-name" required placeholder="Contoh: SIPANDU GUBERNUR"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-[#F1F5F4] border border-transparent focus:border-[#2E7D4F] focus:bg-white focus:outline-none text-sm font-bold transition">
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-gray-700 mb-1.5">Subjudul / Kepanjangan Aplikasi</label>
+                    <input type="text" id="set-app-subtitle" placeholder="Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-[#F1F5F4] border border-transparent focus:border-[#2E7D4F] focus:bg-white focus:outline-none text-xs transition">
+                  </div>
+                </div>
+
+                <div class="flex justify-end pt-2 border-t border-slate-100">
+                  <button type="submit" id="btn-save-app-settings" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold shadow-sm transition">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Simpan Pengaturan Aplikasi</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
           <!-- Manajemen Akun Pengguna -->
           <div class="bg-white rounded-2xl border border-slate-100 shadow-soft p-5">
             <div class="flex items-center justify-between mb-4">
@@ -1329,16 +1443,22 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-semibold text-gray-700 mb-1">Role *</label>
-            <select id="u-role" class="w-full px-3 py-2.5 rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
-              <option value="Petugas">Petugas</option>
-              <option value="Admin">Admin</option>
-              <option value="Pimpinan">Pimpinan</option>
-            </select>
+            <input type="text" id="u-role" required list="role-suggestions" autocomplete="off" placeholder="Ketik role (misal: Admin, Petugas, Ajudan)"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
+            <datalist id="role-suggestions">
+              <option value="Admin"></option>
+              <option value="Petugas"></option>
+              <option value="Pimpinan"></option>
+            </datalist>
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">Instansi / OPD</label>
             <input type="text" id="u-opd" placeholder="Protokol / Dinas" class="w-full px-3 py-2.5 rounded-xl bg-[#F1F5F4] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7D4F]/30">
           </div>
+        </div>
+        <div id="u-readonly-info" class="hidden text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-start gap-2">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5"></i>
+          <span>Akun tambahan (selain 3 akun bawaan) otomatis hanya memiliki akses <strong>melihat saja (Read-Only)</strong> dan tidak dapat menambah, mengubah, atau menghapus data.</span>
         </div>
         <div class="flex justify-end gap-2 pt-3">
           <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold">Batal</button>
@@ -1390,6 +1510,8 @@
           else if (action === 'deleteOpd') runner.deleteOpd(payload.id);
           else if (action === 'saveUser') runner.saveUser(payload);
           else if (action === 'deleteUser') runner.deleteUser(payload.id);
+          else if (action === 'getAppSettings') runner.getAppSettings();
+          else if (action === 'saveAppSettings') runner.saveAppSettings(payload);
           else reject(new Error('Fungsi backend tidak ditemukan: ' + action));
         } else {
           reject(new Error('GAS_API_URL belum diisi pada konfigurasi Index.html.'));
@@ -1398,6 +1520,16 @@
     }
 
     // ==================== STATE GLOBAL ====================
+    const DEFAULT_APP_SETTINGS = {
+      App_Name: 'SIPANDU GUBERNUR',
+      App_Subtitle: 'Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur',
+      App_Logo_URL: ''
+    };
+    let appSettings = { ...DEFAULT_APP_SETTINGS };
+    let pendingAppLogoBase64 = null;
+    let pendingAppLogoName = null;
+    let pendingAppLogoReset = false;
+
     let currentUser = null;
     let agendaData = [];
     let opdData = [];
@@ -1481,8 +1613,11 @@
 
     // ==================== INITIALIZATION & PWA ====================
     window.addEventListener('DOMContentLoaded', () => {
+      loadCachedAppSettings();
+      applyAppBranding();
       initPWA();
       setupNetworkListeners();
+      loadPublicAppSettings();
 
       if (IS_PREVIEW) {
         document.getElementById('preview-badge').classList.remove('hidden');
@@ -1493,6 +1628,7 @@
       document.getElementById('form-agenda').addEventListener('submit', saveAgendaForm);
       document.getElementById('form-pegawai').addEventListener('submit', savePegawaiForm);
       document.getElementById('form-user').addEventListener('submit', saveUserForm);
+      document.getElementById('form-app-settings').addEventListener('submit', saveAppSettingsForm);
 
       // Restore session if exists
       try {
@@ -1507,6 +1643,120 @@
 
       lucide.createIcons();
     });
+
+    // ==================== HELPER ROLE & IDENTITAS APLIKASI ====================
+    const CORE_DEFAULT_USER_IDS = ['USR-01', 'USR-02', 'USR-03'];
+    const CORE_EDIT_USER_IDS = ['USR-01', 'USR-02'];
+
+    function isAdminUser(user = currentUser) {
+      if (!user) return false;
+      const id = String(user.ID_User || '').trim().toUpperCase();
+      const uname = String(user.Username || '').trim().toLowerCase();
+      const role = String(user.Role || '').trim().toLowerCase();
+      // Akun tambahan di luar 3 akun bawaan tidak memiliki hak Admin
+      if (id && !CORE_DEFAULT_USER_IDS.includes(id)) return false;
+      return id === 'USR-01' || uname === 'admin' || (CORE_EDIT_USER_IDS.includes(id) && (role === 'admin' || role === 'administrator'));
+    }
+
+    function canEditAgenda(user = currentUser) {
+      if (!user) return false;
+      if (isAdminUser(user)) return true;
+      const id = String(user.ID_User || '').trim().toUpperCase();
+      // Selain 3 akun bawaan (hanya USR-01 & USR-02 yang boleh edit), pengguna baru hanya bisa melihat saja
+      if (!CORE_EDIT_USER_IDS.includes(id)) return false;
+      const role = String(user.Role || '').trim().toLowerCase();
+      return role !== 'pimpinan';
+    }
+
+    function isReadOnlyUser(user = currentUser) {
+      return !canEditAgenda(user);
+    }
+
+    function loadCachedAppSettings() {
+      try {
+        const saved = localStorage.getItem('sipandu_app_branding');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appSettings = { ...DEFAULT_APP_SETTINGS, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveCachedAppSettings() {
+      try {
+        localStorage.setItem('sipandu_app_branding', JSON.stringify(appSettings));
+      } catch (e) {}
+    }
+
+    function loadPublicAppSettings() {
+      if (IS_PREVIEW) return;
+      if (!GAS_API_URL && !(typeof google !== 'undefined' && google.script && google.script.run)) return;
+      callBackend('getAppSettings')
+        .then(res => {
+          const data = (res && res.settings) ? res.settings : res;
+          if (data && (data.App_Name || data.App_Subtitle !== undefined || data.App_Logo_URL !== undefined)) {
+            appSettings = {
+              App_Name: data.App_Name || DEFAULT_APP_SETTINGS.App_Name,
+              App_Subtitle: data.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle,
+              App_Logo_URL: data.App_Logo_URL || ''
+            };
+            saveCachedAppSettings();
+            applyAppBranding();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function renderLogoMarkup(logoUrl, altText) {
+      if (logoUrl && String(logoUrl).trim() !== '') {
+        return `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(altText || 'Logo Aplikasi')}" class="w-full h-full object-contain rounded-xl" onerror="this.outerHTML='<svg class=\\'w-full h-full\\'><use href=\\'#logo-sipandu\\'></use></svg>'">`;
+      }
+      return `<svg class="w-full h-full" aria-label="${escapeHtml(altText || 'Logo Aplikasi')}"><use href="#logo-sipandu"></use></svg>`;
+    }
+
+    function applyAppBranding() {
+      const name = (appSettings.App_Name || DEFAULT_APP_SETTINGS.App_Name).trim();
+      const subtitle = (appSettings.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle).trim();
+      const logoUrl = (appSettings.App_Logo_URL || '').trim();
+      const logoHtml = renderLogoMarkup(logoUrl, name);
+
+      document.title = `${name} — ${subtitle}`;
+
+      ['login-app-logo', 'sidebar-app-logo', 'mobile-app-logo', 'drawer-app-logo', 'pwa-banner-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = logoHtml;
+      });
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('login-app-name', name);
+      setTxt('login-app-subtitle', subtitle);
+      setTxt('sidebar-app-name', name);
+      setTxt('sidebar-app-subtitle', subtitle);
+      setTxt('mobile-app-name', name);
+      setTxt('drawer-app-name', name);
+      setTxt('pwa-banner-title', `Install ${name}`);
+
+      // Update Favicon jika logo custom dipasang
+      if (logoUrl) {
+        const fav = document.getElementById('pwa-favicon');
+        if (fav) fav.href = logoUrl;
+      }
+    }
+
+    function toggleMobileDrawer(show) {
+      const el = document.getElementById('mobile-drawer');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      lucide.createIcons();
+    }
+
+    function navigateFromDrawer(view) {
+      toggleMobileDrawer(false);
+      navigateTo(view);
+    }
 
     function initPWA() {
       // Dynamic SVG Icon (Lambang Provinsi Kalimantan Timur) for Manifest & Favicon
@@ -1684,22 +1934,41 @@
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
+      // Apply Role Visibility (Case-insensitive & sinkron Desktop + Mobile Drawer)
+      const isAdmin = isAdminUser();
+      const canEdit = canEditAgenda();
+      const accessLabel = isAdmin ? '' : (canEdit ? '' : ' • Hanya Melihat');
+
       // Update Profile UI
       document.getElementById('topbar-user-name').textContent = currentUser.Nama_Lengkap;
-      document.getElementById('topbar-user-role').textContent = `${currentUser.Role} • ${currentUser.Instansi_OPD || ''}`;
+      document.getElementById('topbar-user-role').textContent = `${currentUser.Role}${currentUser.Instansi_OPD ? ' • ' + currentUser.Instansi_OPD : ''}${accessLabel}`;
       document.getElementById('hero-user-name').textContent = currentUser.Nama_Lengkap;
+      const drawerRole = document.getElementById('drawer-user-role');
+      if (drawerRole) drawerRole.textContent = `${currentUser.Nama_Lengkap} (${currentUser.Role}${accessLabel})`;
       const initials = (currentUser.Nama_Lengkap || 'SG').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
       document.getElementById('topbar-avatar').textContent = initials;
 
-      // Apply Role Visibility
-      const isAdmin = currentUser.Role === 'Admin';
-      const isPimpinan = currentUser.Role === 'Pimpinan';
-      document.getElementById('nav-pegawai-desktop').classList.toggle('hidden', !isAdmin);
-      document.getElementById('nav-master-desktop').classList.toggle('hidden', !isAdmin);
-      document.getElementById('btn-add-topbar').classList.toggle('hidden', isPimpinan);
-      document.getElementById('btn-add-in-list').classList.toggle('hidden', isPimpinan);
-      document.getElementById('qa-add-dalam').classList.toggle('hidden', isPimpinan);
-      document.getElementById('qa-add-luar').classList.toggle('hidden', isPimpinan);
+      const dPeg = document.getElementById('nav-pegawai-desktop');
+      const dMas = document.getElementById('nav-master-desktop');
+      if (dPeg) { dPeg.classList.toggle('hidden', !isAdmin); dPeg.classList.toggle('flex', isAdmin); }
+      if (dMas) { dMas.classList.toggle('hidden', !isAdmin); dMas.classList.toggle('flex', isAdmin); }
+      const mPeg = document.getElementById('nav-pegawai-mobile');
+      const mMas = document.getElementById('nav-master-mobile');
+      if (mPeg) { mPeg.classList.toggle('hidden', !isAdmin); mPeg.classList.toggle('flex', isAdmin); }
+      if (mMas) { mMas.classList.toggle('hidden', !isAdmin); mMas.classList.toggle('flex', isAdmin); }
+
+      const btnAddTop = document.getElementById('btn-add-topbar');
+      if (btnAddTop) {
+        btnAddTop.classList.add('hidden');
+        btnAddTop.classList.toggle('sm:inline-flex', canEdit);
+      }
+      const btnAddList = document.getElementById('btn-add-in-list');
+      if (btnAddList) {
+        btnAddList.classList.toggle('hidden', !canEdit);
+        btnAddList.classList.toggle('inline-flex', canEdit);
+      }
+      document.getElementById('qa-add-dalam').classList.toggle('hidden', !canEdit);
+      document.getElementById('qa-add-luar').classList.toggle('hidden', !canEdit);
 
       refreshAllData();
       navigateTo('dashboard');
@@ -1725,6 +1994,15 @@
               opdData = res.opds || [];
               pegawaiData = res.pegawais || [];
               usersData = res.users || [];
+              if (res.appSettings) {
+                appSettings = {
+                  App_Name: res.appSettings.App_Name || DEFAULT_APP_SETTINGS.App_Name,
+                  App_Subtitle: res.appSettings.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle,
+                  App_Logo_URL: res.appSettings.App_Logo_URL || ''
+                };
+                saveCachedAppSettings();
+                applyAppBranding();
+              }
               if (statusEl) statusEl.textContent = 'Tersinkronisasi • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
               renderAllViews();
             } else {
@@ -1807,8 +2085,8 @@
 
     // ==================== NAVIGATION ====================
     function navigateTo(view, subParam) {
-      if ((view === 'master' || view === 'pegawai') && (!currentUser || currentUser.Role !== 'Admin')) {
-        showToast('Menu Master hanya untuk Admin.', 'error');
+      if ((view === 'master' || view === 'pegawai') && !isAdminUser()) {
+        showToast('Menu Master & Pengaturan hanya untuk Admin.', 'error');
         return;
       }
 
@@ -1855,12 +2133,22 @@
       }
 
       // Highlight Desktop Sidebar Nav
-      const isAdmin = currentUser && currentUser.Role === 'Admin';
+      const isAdmin = isAdminUser();
       document.querySelectorAll('.nav-item').forEach(btn => {
         const navKey = btn.dataset.nav;
         const isActive = navKey === view;
-        const hiddenCls = ((navKey === 'master' || navKey === 'pegawai') && !isAdmin) ? ' hidden' : '';
-        btn.className = `nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-left transition${hiddenCls} ${
+        const dispCls = ((navKey === 'master' || navKey === 'pegawai') && !isAdmin) ? 'hidden' : 'flex';
+        btn.className = `nav-item w-full ${dispCls} items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-left transition ${
+          isActive ? 'bg-[#2E7D4F] text-white font-semibold shadow-sm' : 'text-gray-600 hover:bg-[#F1F5F4] font-medium'
+        }`;
+      });
+
+      // Highlight Mobile Drawer Nav
+      document.querySelectorAll('.dnav-item').forEach(btn => {
+        const navKey = btn.dataset.dnav;
+        const isActive = navKey === view;
+        const dispCls = ((navKey === 'master' || navKey === 'pegawai') && !isAdmin) ? 'hidden' : 'flex';
+        btn.className = `dnav-item w-full ${dispCls} items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-left transition ${
           isActive ? 'bg-[#2E7D4F] text-white font-semibold shadow-sm' : 'text-gray-600 hover:bg-[#F1F5F4] font-medium'
         }`;
       });
@@ -2041,8 +2329,8 @@
       const fKesiapan = document.getElementById('filter-kesiapan').value;
       const fKehadiran = document.getElementById('filter-kehadiran').value;
       const isLuar = currentListCategory === 'Luar Daerah';
-      const canEdit = currentUser && currentUser.Role !== 'Pimpinan';
-      const isAdmin = currentUser && currentUser.Role === 'Admin';
+      const canEdit = canEditAgenda();
+      const isAdmin = isAdminUser();
 
       const filtered = getMonthlyAgendas().filter(a => {
         if (a.Kategori_Lokasi !== currentListCategory) return false;
@@ -2097,6 +2385,7 @@
           </td>
           <td class="py-3.5 px-4 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1">
+              <button onclick="openAgendaDetailModal('${a.ID_Agenda}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-gray-500 hover:text-gray-800 transition" title="Lihat Rincian"><i data-lucide="eye" class="w-4 h-4"></i></button>
               ${canEdit ? `<button onclick="openAgendaModal('${a.ID_Agenda}')" class="p-1.5 rounded-lg hover:bg-emerald-50 text-gray-500 hover:text-[#2E7D4F] transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>` : ''}
               ${isAdmin ? `<button onclick="confirmDeleteAgenda('${a.ID_Agenda}', '${escapeHtml(a.Nama_Kegiatan)}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-gray-500 hover:text-rose-600 transition" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
             </div>
@@ -2124,6 +2413,7 @@
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${getKesiapanBadgeClass(a.Kesiapan_Acara)}">${a.Kesiapan_Acara}</span>
             <div class="flex items-center gap-1.5">
+              <button onclick="openAgendaDetailModal('${a.ID_Agenda}')" class="px-2.5 py-1 rounded-lg bg-[#E8F5EE] text-[#2E7D4F] text-[11px] font-semibold">Detail</button>
               ${a.URL_Foto_Dokumentasi ? `<button onclick="openPhotoModal('${escapeHtml(a.URL_Foto_Dokumentasi)}', '${escapeHtml(a.Nama_Kegiatan)}')" class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-[11px] font-semibold">Foto</button>` : ''}
               ${canEdit ? `<button onclick="openAgendaModal('${a.ID_Agenda}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-gray-700 text-[11px] font-semibold">Edit</button>` : ''}
               ${isAdmin ? `<button onclick="confirmDeleteAgenda('${a.ID_Agenda}', '${escapeHtml(a.Nama_Kegiatan)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-semibold">Hapus</button>` : ''}
@@ -2182,7 +2472,7 @@
       const box = document.getElementById('cal-day-detail');
       box.classList.remove('hidden');
       document.getElementById('cal-day-title').textContent = `Agenda Tanggal ${formatDateShort(dateStr)}`;
-      document.getElementById('btn-add-from-cal').classList.toggle('hidden', currentUser && currentUser.Role === 'Pimpinan');
+      document.getElementById('btn-add-from-cal').classList.toggle('hidden', !canEditAgenda());
 
       const items = agendaData.filter(a => a.Tanggal === dateStr).sort((a, b) => (a.Waktu || '').localeCompare(b.Waktu || ''));
       document.getElementById('cal-day-list').innerHTML = items.length ? items.map(a => `
@@ -2308,9 +2598,10 @@
       `;
 
       const btnEdit = document.getElementById('btn-detail-edit');
-      const canEdit = currentUser && currentUser.Role !== 'Pimpinan';
+      const canEdit = canEditAgenda();
       if (btnEdit) {
         btnEdit.classList.toggle('hidden', !canEdit);
+        btnEdit.classList.toggle('inline-flex', canEdit);
         btnEdit.onclick = () => {
           closeModal('modal-agenda-detail');
           openAgendaModal(a.ID_Agenda);
@@ -2347,7 +2638,7 @@
         return true;
       });
 
-      const canEdit = currentUser && currentUser.Role !== 'Pimpinan';
+      const canEdit = canEditAgenda();
       const grid = document.getElementById('gallery-grid');
       if (!grid) return;
 
@@ -3111,7 +3402,8 @@
           showToast('Pegawai baru berhasil ditambahkan.', 'success');
         }
         closeModal('modal-pegawai');
-        renderAllViews();
+        populateStaffSelect();
+        renderMasterPegawai();
       } else {
         const btn = document.getElementById('btn-save-pegawai');
         btn.disabled = true;
@@ -3125,7 +3417,7 @@
               showToast('Data pegawai berhasil disimpan.', 'success');
               refreshAllData();
             } else {
-              showToast((res && res.message) || 'Gagal menyimpan pegawai.', 'error');
+              showToast((res && res.message) || 'Gagal menyimpan data pegawai.', 'error');
             }
           })
           .catch(err => {
@@ -3144,7 +3436,8 @@
       if (IS_PREVIEW) {
         pegawaiData = pegawaiData.filter(p => p.ID_Pegawai !== id);
         showToast('Data pegawai dihapus.', 'info');
-        renderAllViews();
+        populateStaffSelect();
+        renderMasterPegawai();
       } else {
         callBackend('deletePegawai', { id })
           .then(res => {
@@ -3159,26 +3452,27 @@
       }
     }
 
-    // ==================== STAFF PETUGAS (PILIHAN OTOMATIS MASTER PEGAWAI) ====================
+    // ==================== STAFF PETUGAS OTOMATIS (FORM AGENDA) ====================
     function populateStaffSelect() {
-      const sel = document.getElementById('f-staff-select');
-      if (!sel) return;
-      sel.innerHTML = '<option value="">-- Pilih Pegawai (Nama - NIP) --</option>' +
+      const select = document.getElementById('f-staff-select');
+      if (!select) return;
+      select.innerHTML = '<option value="">-- Pilih Pegawai (Nama - NIP) --</option>' +
         pegawaiData.map(p => `<option value="${escapeHtml(p.Nama_Pegawai)}">${escapeHtml(p.Nama_Pegawai)} — ${escapeHtml(p.NIP)}</option>`).join('');
     }
 
     function addStaffPetugas() {
-      const sel = document.getElementById('f-staff-select');
-      if (!sel) return;
-      const val = sel.value.trim();
+      const select = document.getElementById('f-staff-select');
+      if (!select) return;
+      const val = (select.value || '').trim();
       if (!val) return;
-      if (currentStaffList.includes(val)) {
-        showToast(`${val} sudah ditambahkan ke daftar Staff Petugas.`, 'info');
-        sel.value = '';
+      const alreadyExists = currentStaffList.some(s => s.toLowerCase() === val.toLowerCase());
+      if (alreadyExists) {
+        showToast(`${val} sudah ditambahkan.`, 'info');
+        select.value = '';
         return;
       }
       currentStaffList.push(val);
-      sel.value = '';
+      select.value = '';
       renderStaffList();
     }
 
@@ -3199,11 +3493,10 @@
       }
 
       container.innerHTML = currentStaffList.map((name, idx) => {
-        const peg = pegawaiData.find(p => p.Nama_Pegawai.toLowerCase() === name.toLowerCase());
+        const peg = pegawaiData.find(p => String(p.Nama_Pegawai).trim().toLowerCase() === name.toLowerCase());
         return `
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-gray-800 text-[11px] font-semibold shadow-2xs">
-            <span>${escapeHtml(name)}</span>
-            ${peg && peg.NIP ? `<span class="text-[10px] font-mono text-gray-400">(${escapeHtml(peg.NIP)})</span>` : ''}
+            <span>${escapeHtml(name)}${peg && peg.NIP ? ` <span class="text-[10px] text-gray-400 font-mono">(${escapeHtml(peg.NIP)})</span>` : ''}</span>
             <button type="button" onclick="removeStaffPetugas(${idx})" class="text-gray-400 hover:text-rose-600 transition" title="Hapus">
               <i data-lucide="x" class="w-3 h-3"></i>
             </button>
@@ -3213,18 +3506,149 @@
       lucide.createIcons();
     }
 
-    // ==================== MANAJEMEN AKUN PENGGUNA (ADMIN) ====================
+    // ==================== PENGATURAN APLIKASI & MANAJEMEN AKUN (ADMIN) ====================
+    function renderAppSettingsForm() {
+      pendingAppLogoBase64 = null;
+      pendingAppLogoName = null;
+      pendingAppLogoReset = false;
+
+      const nameEl = document.getElementById('set-app-name');
+      const subEl = document.getElementById('set-app-subtitle');
+      const prevEl = document.getElementById('set-logo-preview');
+      const statusEl = document.getElementById('set-logo-status');
+      const fileEl = document.getElementById('set-app-logo-file');
+
+      if (nameEl) nameEl.value = appSettings.App_Name || DEFAULT_APP_SETTINGS.App_Name;
+      if (subEl) subEl.value = appSettings.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle;
+      if (fileEl) fileEl.value = '';
+      if (prevEl) prevEl.innerHTML = renderLogoMarkup(appSettings.App_Logo_URL, appSettings.App_Name);
+      if (statusEl) {
+        statusEl.textContent = appSettings.App_Logo_URL ? 'Logo kustom aktif' : 'Menggunakan logo bawaan';
+      }
+    }
+
+    function handleAppLogoFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Ukuran foto/logo maksimal 2MB.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingAppLogoBase64 = e.target.result;
+        pendingAppLogoName = file.name;
+        pendingAppLogoReset = false;
+        const prevEl = document.getElementById('set-logo-preview');
+        const statusEl = document.getElementById('set-logo-status');
+        if (prevEl) prevEl.innerHTML = renderLogoMarkup(pendingAppLogoBase64, 'Preview Logo');
+        if (statusEl) statusEl.textContent = `Siap disimpan: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAppLogoDraft() {
+      pendingAppLogoBase64 = null;
+      pendingAppLogoName = null;
+      pendingAppLogoReset = true;
+      const fileEl = document.getElementById('set-app-logo-file');
+      if (fileEl) fileEl.value = '';
+      const prevEl = document.getElementById('set-logo-preview');
+      const statusEl = document.getElementById('set-logo-status');
+      if (prevEl) prevEl.innerHTML = renderLogoMarkup('', 'Logo Bawaan');
+      if (statusEl) statusEl.textContent = 'Logo bawaan dipilih (klik Simpan untuk menerapkan)';
+    }
+
+    function saveAppSettingsForm(e) {
+      e.preventDefault();
+      const name = (document.getElementById('set-app-name').value || '').trim();
+      const subtitle = (document.getElementById('set-app-subtitle').value || '').trim();
+
+      if (!name) {
+        showToast('Nama aplikasi wajib diisi.', 'error');
+        return;
+      }
+
+      const nextLogoUrl = pendingAppLogoReset
+        ? ''
+        : (pendingAppLogoBase64 ? pendingAppLogoBase64 : (appSettings.App_Logo_URL || ''));
+
+      const payload = {
+        App_Name: name,
+        App_Subtitle: subtitle || DEFAULT_APP_SETTINGS.App_Subtitle,
+        App_Logo_URL: nextLogoUrl,
+        logoBase64: pendingAppLogoBase64,
+        logoName: pendingAppLogoName,
+        resetLogo: pendingAppLogoReset
+      };
+
+      if (IS_PREVIEW) {
+        appSettings = {
+          App_Name: payload.App_Name,
+          App_Subtitle: payload.App_Subtitle,
+          App_Logo_URL: payload.App_Logo_URL
+        };
+        saveCachedAppSettings();
+        applyAppBranding();
+        renderAppSettingsForm();
+        showToast('Nama & foto aplikasi berhasil diperbarui.', 'success');
+      } else {
+        const btn = document.getElementById('btn-save-app-settings');
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>';
+        lucide.createIcons();
+
+        callBackend('saveAppSettings', payload)
+          .then(res => {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Pengaturan Aplikasi</span>';
+            lucide.createIcons();
+            if (res && res.success) {
+              appSettings = {
+                App_Name: (res.settings && res.settings.App_Name) || payload.App_Name,
+                App_Subtitle: (res.settings && res.settings.App_Subtitle) || payload.App_Subtitle,
+                App_Logo_URL: (res.settings && res.settings.App_Logo_URL !== undefined) ? res.settings.App_Logo_URL : payload.App_Logo_URL
+              };
+              saveCachedAppSettings();
+              applyAppBranding();
+              renderAppSettingsForm();
+              showToast('Pengaturan aplikasi berhasil disimpan ke Google Sheets & Drive.', 'success');
+            } else {
+              showToast((res && res.message) || 'Gagal menyimpan pengaturan aplikasi.', 'error');
+            }
+          })
+          .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Pengaturan Aplikasi</span>';
+            lucide.createIcons();
+            showToast('Error: ' + err.message, 'error');
+          });
+      }
+    }
+
     function renderMasterData() {
+      renderAppSettingsForm();
       const container = document.getElementById('master-user-list');
       if (!container) return;
 
       container.innerHTML = usersData.length ? usersData.map(u => {
-        const isMainAdmin = String(u.Username).toLowerCase() === 'admin';
-        const roleCls = u.Role === 'Admin'
+        const isMainAdmin = String(u.Username).toLowerCase() === 'admin' || String(u.ID_User).toUpperCase() === 'USR-01';
+        const userIsAdmin = isAdminUser(u);
+        const userCanEdit = canEditAgenda(u);
+        const roleLower = String(u.Role || '').trim().toLowerCase();
+        const roleCls = (roleLower === 'admin' || roleLower === 'administrator')
           ? 'bg-emerald-100 text-emerald-700'
-          : u.Role === 'Pimpinan'
+          : roleLower === 'pimpinan'
             ? 'bg-indigo-100 text-indigo-700'
             : 'bg-amber-100 text-amber-700';
+
+        const accessBadge = userIsAdmin
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Akses Penuh</span>'
+          : userCanEdit
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200/70">Bisa Edit</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Hanya Melihat</span>';
 
         return `
           <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-white hover:shadow-soft transition flex items-center justify-between gap-3">
@@ -3233,9 +3657,10 @@
                 ${escapeHtml((u.Nama_Lengkap || u.Username || 'U').substring(0, 2).toUpperCase())}
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-xs font-bold text-gray-900 truncate">${escapeHtml(u.Nama_Lengkap)}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${roleCls}">${escapeHtml(u.Role)}</span>
+                  ${accessBadge}
                 </div>
                 <div class="text-[11px] text-gray-500 mt-0.5 truncate">
                   Username: <span class="font-mono font-semibold text-gray-700">${escapeHtml(u.Username)}</span>
@@ -3244,7 +3669,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="openUserModal('${u.ID_User}')" class="p-2 rounded-xl hover:bg-emerald-50 text-gray-500 hover:text-[#2E7D4F] transition" title="Edit Username & Password">
+              <button onclick="openUserModal('${u.ID_User}')" class="p-2 rounded-xl hover:bg-emerald-50 text-gray-500 hover:text-[#2E7D4F] transition" title="Edit Username, Password &amp; Role">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
               ${!isMainAdmin ? `
@@ -3267,6 +3692,7 @@
       const passLabel = document.getElementById('u-password-label');
       const passInput = document.getElementById('u-password');
       const passHint = document.getElementById('u-password-hint');
+      const readOnlyInfo = document.getElementById('u-readonly-info');
       const btnEl = document.getElementById('btn-save-user');
 
       passInput.type = 'password';
@@ -3282,12 +3708,16 @@
         passInput.required = false;
         passInput.placeholder = 'Kosongkan jika tetap';
         passHint.classList.remove('hidden');
+        if (readOnlyInfo) {
+          const isExtraUser = !CORE_DEFAULT_USER_IDS.includes(String(u.ID_User || '').toUpperCase());
+          readOnlyInfo.classList.toggle('hidden', !isExtraUser);
+        }
 
         document.getElementById('u-id').value = u.ID_User;
         document.getElementById('u-nama').value = u.Nama_Lengkap || '';
         document.getElementById('u-username').value = u.Username || '';
         document.getElementById('u-password').value = '';
-        document.getElementById('u-role').value = u.Role || 'Petugas';
+        document.getElementById('u-role').value = u.Role || '';
         document.getElementById('u-opd').value = u.Instansi_OPD || '';
       } else {
         titleEl.textContent = 'Tambah Akun Pengguna';
@@ -3296,7 +3726,9 @@
         passInput.required = true;
         passInput.placeholder = 'Masukkan password';
         passHint.classList.add('hidden');
+        if (readOnlyInfo) readOnlyInfo.classList.remove('hidden');
         document.getElementById('u-id').value = '';
+        document.getElementById('u-role').value = '';
       }
 
       document.getElementById('modal-user').classList.remove('hidden');
@@ -3322,11 +3754,11 @@
       const nama = document.getElementById('u-nama').value.trim();
       const username = document.getElementById('u-username').value.trim();
       const password = document.getElementById('u-password').value.trim();
-      const role = document.getElementById('u-role').value;
+      const role = document.getElementById('u-role').value.trim();
       const opd = document.getElementById('u-opd').value.trim();
 
-      if (!nama || !username) {
-        showToast('Nama Lengkap dan Username wajib diisi.', 'error');
+      if (!nama || !username || !role) {
+        showToast('Nama Lengkap, Username, dan Role wajib diisi.', 'error');
         return;
       }
       if (!id && !password) {
@@ -3470,8 +3902,9 @@
 
     // ==================== MODAL AGENDA (TAMBAH / EDIT) ====================
     function openAgendaModal(id, defaultCategory, defaultDate) {
-      if (currentUser && currentUser.Role === 'Pimpinan') {
+      if (!canEditAgenda()) {
         if (id) openAgendaDetailModal(id);
+        else showToast('Akun Anda hanya memiliki akses melihat (Read-Only).', 'info');
         return;
       }
 
@@ -3637,6 +4070,10 @@
 
     function saveAgendaForm(e) {
       e.preventDefault();
+      if (!canEditAgenda()) {
+        showToast('Akses ditolak: akun Anda hanya memiliki hak melihat (Read-Only).', 'error');
+        return;
+      }
       const id = document.getElementById('f-id').value.trim();
       const kategori = document.getElementById('f-kategori').value;
       const tanggal = document.getElementById('f-tanggal').value;
@@ -3720,6 +4157,10 @@
     }
 
     function deleteAgendaItem(id) {
+      if (!isAdminUser()) {
+        showToast('Akses ditolak: hanya Admin yang dapat menghapus agenda.', 'error');
+        return;
+      }
       if (IS_PREVIEW) {
         agendaData = agendaData.filter(a => a.ID_Agenda !== id);
         showToast('Agenda berhasil dihapus.', 'info');
