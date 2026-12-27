@@ -4,11 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#2E7D4F">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SIPANDU GUBERNUR">
   <title>SIPANDU GUBERNUR — Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur</title>
-  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="">
+  <link id="pwa-favicon" rel="icon" type="image/png" href="./icon-192.png">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
 
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,8 +53,8 @@
   <!-- SheetJS (xlsx) CDN untuk Ekspor Excel (.xlsx) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
-  <!-- PWA Dynamic Manifest Link (populated via JS Data URI) -->
-  <link id="pwa-manifest" rel="manifest" href="">
+  <!-- PWA Static Manifest Link (Wajib statis agar Android menginstal WebAPK tanpa logo browser) -->
+  <link id="pwa-manifest" rel="manifest" href="./manifest.json">
 
   <style>
     body {
@@ -179,8 +181,34 @@
           <textPath href="#kaltim-bot-arc" startOffset="50%">ruhui - rahayu</textPath>
         </text>
       </symbol>
+
+      <!-- LOGO ADPIM (Tampilan Ikon & Splash Screen Aplikasi Terinstal) -->
+      <symbol id="logo-adpim" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="96" fill="#FFFFFF" />
+        <!-- Garis Aksen Hijau & Kuning di kanan atas -->
+        <rect x="280" y="176" width="82" height="22" rx="4" fill="#006A1E" />
+        <path d="M 368 176 L 444 176 Q 456 176 456 188 L 456 198 L 368 198 Q 364 198 364 194 L 364 180 Q 364 176 368 176 Z" fill="#F5D000" />
+        <!-- Teks Utama ADPIM -->
+        <text x="256" y="294" text-anchor="middle" fill="#0A0A0A" font-family="Plus Jakarta Sans, Arial Black, sans-serif" font-size="116" font-weight="900" letter-spacing="2">ADPIM</text>
+        <!-- Subteks Biro Administrasi Pimpinan Setda Kaltim -->
+        <text x="256" y="330" text-anchor="middle" fill="#646464" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="17.2" font-weight="600" letter-spacing="0.2">BIRO ADMINISTRASI PIMPINAN SETDA KALTIM</text>
+      </symbol>
     </defs>
   </svg>
+
+  <!-- ==================== SPLASH SCREEN (KHUSUS SAAT DIBUKA SEBAGAI APLIKASI TERINSTAL) ==================== -->
+  <div id="pwa-splash" class="hidden fixed inset-0 z-[120] bg-white flex flex-col items-center justify-center p-6 transition-opacity duration-300 no-print">
+    <div class="w-36 h-36 rounded-3xl shadow-card border border-slate-100 bg-white p-2 flex items-center justify-center overflow-hidden">
+      <img src="./icon-512.png" alt="Logo ADPIM" class="w-full h-full object-contain" onerror="this.outerHTML='<svg class=\'w-full h-full\'><use href=\'#logo-adpim\'></use></svg>'">
+    </div>
+    <div class="mt-4 text-center">
+      <div class="text-lg font-extrabold tracking-tight text-gray-900">SIPANDU GUBERNUR</div>
+      <div class="text-xs text-[#2E7D4F] font-semibold mt-0.5">Biro Administrasi Pimpinan Setda Kaltim</div>
+    </div>
+    <div class="mt-6 w-24 h-1 rounded-full bg-slate-100 overflow-hidden">
+      <div class="h-full w-1/2 bg-[#2E7D4F] rounded-full animate-pulse"></div>
+    </div>
+  </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none no-print"></div>
@@ -188,14 +216,14 @@
   <!-- ==================== PWA INSTALL BANNER ==================== -->
   <div id="pwa-install-banner" class="hidden fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-[#063B36] text-white p-4 rounded-2xl shadow-xl border border-emerald-700/40 max-w-sm w-[calc(100%-2rem)] fade-in no-print">
     <div class="flex items-start gap-3">
-      <div id="pwa-banner-logo" class="w-11 h-11 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0 overflow-hidden">
-        <svg class="w-full h-full"><use href="#logo-sipandu"></use></svg>
+      <div id="pwa-banner-logo" class="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+        <img src="./icon-192.png" alt="Logo ADPIM" class="w-full h-full object-contain" onerror="this.outerHTML='<svg class=\'w-full h-full\'><use href=\'#logo-adpim\'></use></svg>'">
       </div>
       <div class="flex-1">
         <h4 id="pwa-banner-title" class="font-bold text-sm">Install SIPANDU GUBERNUR</h4>
-        <p class="text-xs text-emerald-100/80 mt-0.5">Pasang di layar utama HP/Desktop untuk akses cepat &amp; mode offline.</p>
+        <p class="text-xs text-emerald-100/80 mt-0.5">Pasang sebagai aplikasi mandiri (logo ADPIM, tanpa bilah &amp; tanda browser).</p>
         <div class="flex items-center gap-2 mt-3">
-          <button id="btn-pwa-install" class="px-3 py-1.5 rounded-xl bg-[#2E7D4F] hover:bg-emerald-600 text-xs font-semibold text-white transition">Install Sekarang</button>
+          <button id="btn-pwa-install" class="px-3 py-1.5 rounded-xl bg-[#2E7D4F] hover:bg-emerald-600 text-xs font-semibold text-white transition">Install Aplikasi</button>
           <button id="btn-pwa-dismiss" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-emerald-100 transition">Nanti</button>
         </div>
       </div>
@@ -381,7 +409,7 @@
     <div class="flex-1 min-w-0 lg:pl-60 flex flex-col min-h-screen pb-20 lg:pb-6">
 
       <!-- TOPBAR -->
-      <header class="sticky top-0 z-20 h-16 lg:h-20 bg-[#F4F7F6]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-200/50 no-print">
+      <header class="sticky top-0 z-20 h-16 lg:h-20 bg-[#F4F7F6]/90 backdrop-blur-md px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-200/50 no-print">
         <!-- Mobile Menu Button & Logo -->
         <div class="flex items-center gap-2 lg:hidden min-w-0">
           <button onclick="toggleMobileDrawer(true)" aria-label="Buka Menu" class="p-2 rounded-xl bg-white border border-slate-200/80 text-gray-700 hover:bg-slate-50 shrink-0 shadow-2xs">
@@ -390,35 +418,43 @@
           <div id="mobile-app-logo" class="w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden rounded-lg">
             <svg class="w-full h-full" aria-label="Logo Aplikasi"><use href="#logo-sipandu"></use></svg>
           </div>
-          <div class="min-w-0 leading-tight">
+          <div class="hidden md:block min-w-0 leading-tight">
             <div id="mobile-app-name" class="font-extrabold text-xs sm:text-sm text-gray-900 truncate">SIPANDU GUBERNUR</div>
             <div class="text-[9px] text-[#2E7D4F] font-semibold truncate">Agenda Pimpinan</div>
           </div>
         </div>
 
         <!-- Global Search Bar (Pill) -->
-        <div class="hidden sm:flex items-center flex-1 max-w-md relative">
+        <div class="hidden sm:flex items-center flex-1 min-w-0 max-w-md relative">
           <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-4"></i>
           <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Cari kegiatan, tempat, atau staff petugas..."
             class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-slate-200/70 focus:border-[#2E7D4F] focus:outline-none text-sm shadow-soft transition">
         </div>
 
-        <!-- Global Month Selector (Berlaku untuk Semua Menu) -->
-        <div class="flex items-center relative shrink-0 max-w-[140px] sm:max-w-none">
-          <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-3 pointer-events-none"></i>
-          <select id="global-month-filter" onchange="handleGlobalMonthChange(this.value)" aria-label="Pilih Bulan"
-            class="w-full pl-8 pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
-            <option value="ALL">Semua Bulan</option>
-          </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 pointer-events-none"></i>
-        </div>
-
         <!-- Right Controls -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button id="btn-add-topbar" onclick="openAgendaModal()" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2E7D4F] hover:bg-[#22613C] text-white text-xs font-semibold shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Agenda Baru</span>
-          </button>
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <!-- Global Period Filter: Bulan & Tahun (Berlaku untuk Semua Menu) -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Pilihan Bulan Saja -->
+            <div class="flex items-center relative shrink-0">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-2.5 sm:left-3 pointer-events-none"></i>
+              <select id="global-month-filter" onchange="handleGlobalMonthChange(this.value)" aria-label="Pilih Bulan"
+                class="max-w-[116px] sm:max-w-none pl-7 sm:pl-8 pr-6 sm:pr-7 py-2 rounded-full bg-white border border-slate-200/80 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:outline-none text-xs font-bold text-gray-800 shadow-soft cursor-pointer transition appearance-none truncate">
+                <option value="ALL">Semua Bulan</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 absolute right-2 sm:right-2.5 pointer-events-none"></i>
+            </div>
+
+            <!-- Pilihan Tahun (Menggantikan tombol + Agenda Baru) -->
+            <div class="flex items-center relative shrink-0">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#2E7D4F] absolute left-2.5 sm:left-3 pointer-events-none"></i>
+              <select id="global-year-filter" onchange="handleGlobalYearChange(this.value)" aria-label="Pilih Tahun"
+                class="max-w-[84px] sm:max-w-none pl-7 sm:pl-8 pr-6 sm:pr-7 py-2 rounded-full bg-[#E8F5EE]/80 border border-[#2E7D4F]/30 hover:border-[#2E7D4F] focus:border-[#2E7D4F] focus:bg-white focus:outline-none text-xs font-bold text-[#2E7D4F] shadow-soft cursor-pointer transition appearance-none truncate">
+                <option value="ALL">Semua</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#2E7D4F] absolute right-2 sm:right-2.5 pointer-events-none"></i>
+            </div>
+          </div>
 
           <!-- Offline Status Indicator -->
           <span id="network-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200/60">
@@ -1040,6 +1076,64 @@
             </div>
             <div id="master-user-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
+
+          <!-- Pengaturan Ikon Aplikasi Terinstal (PWA WebAPK Tanpa Logo Browser) -->
+          <div class="bg-white rounded-2xl border border-slate-100 shadow-soft p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-[#2E7D4F]">Ikon Aplikasi Terinstal (PWA)</span>
+                  <span id="pwa-mode-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-gray-600">Mode Browser</span>
+                </div>
+                <h3 class="text-base font-extrabold text-gray-900 mt-1">Logo ADPIM &amp; Paket File PWA (Hilangkan Tanda Logo Browser)</h3>
+                <p class="text-xs text-gray-500">Unduh 4 file PWA di bawah ini lalu unggah ke folder utama GitHub bersama <code>index.html</code> agar Android/iOS menginstal aplikasi dengan logo ADPIM tanpa lencana browser Chrome.</p>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-5 items-center text-xs">
+              <!-- Preview Ikon di Home Screen HP -->
+              <div class="md:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 text-white text-center space-y-2.5">
+                <span class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Pratinjau Ikon Home Screen</span>
+                <div id="pwa-icon-preview-box" class="w-20 h-20 rounded-[22px] bg-white shadow-lg p-1.5 flex items-center justify-center overflow-hidden">
+                  <svg class="w-full h-full"><use href="#logo-adpim"></use></svg>
+                </div>
+                <div class="text-[11px] font-semibold text-white">SIPANDU GUB</div>
+                <span class="text-[10px] text-emerald-300 flex items-center gap-1">
+                  <i data-lucide="shield-check" class="w-3 h-3"></i> Bebas tanda logo Chrome
+                </span>
+                <label class="cursor-pointer mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">
+                  <i data-lucide="upload" class="w-3 h-3"></i>
+                  <span>Pakai File PNG ADPIM Asli</span>
+                  <input type="file" id="pwa-custom-icon-input" accept="image/png,image/jpeg" onchange="handlePwaSourceIconSelect(event)" class="hidden">
+                </label>
+              </div>
+
+              <!-- Tombol Unduh File PWA untuk GitHub -->
+              <div class="md:col-span-8 space-y-3">
+                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/70 text-amber-900 text-[11px] leading-relaxed">
+                  <strong>Tips Penting:</strong> Unggah file <code>ADPIM_logo_1x1_transparan.png</code> di panel kiri (opsional — jika tidak diunggah akan otomatis memakai vektor ADPIM tajam), lalu unduh 4 file berikut dan simpan sejajar dengan <code>index.html</code> di repositori GitHub Anda:
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button type="button" onclick="downloadGeneratedPwaIcon(192)" class="p-3 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 border border-emerald-200/70 text-left transition">
+                    <div class="font-bold text-[#2E7D4F] flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>icon-192.png</span></div>
+                    <div class="text-[10px] text-gray-500 mt-0.5">Ikon 192&times;192</div>
+                  </button>
+                  <button type="button" onclick="downloadGeneratedPwaIcon(512)" class="p-3 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 border border-emerald-200/70 text-left transition">
+                    <div class="font-bold text-[#2E7D4F] flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>icon-512.png</span></div>
+                    <div class="text-[10px] text-gray-500 mt-0.5">Ikon 512&times;512</div>
+                  </button>
+                  <button type="button" onclick="downloadPwaManifestFile()" class="p-3 rounded-xl bg-[#EEF2FF] hover:bg-indigo-100 border border-indigo-200/70 text-left transition">
+                    <div class="font-bold text-indigo-700 flex items-center gap-1.5"><i data-lucide="file-code" class="w-3.5 h-3.5"></i><span>manifest.json</span></div>
+                    <div class="text-[10px] text-gray-500 mt-0.5">Config WebAPK</div>
+                  </button>
+                  <button type="button" onclick="downloadPwaServiceWorkerFile()" class="p-3 rounded-xl bg-[#ECFEFF] hover:bg-cyan-100 border border-cyan-200/70 text-left transition">
+                    <div class="font-bold text-cyan-700 flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5"></i><span>sw.js</span></div>
+                    <div class="text-[10px] text-gray-500 mt-0.5">Service Worker</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
       </main>
@@ -1474,7 +1568,7 @@
     // KONFIGURASI APLIKASI (GITHUB + VERCEL + GOOGLE APPS SCRIPT)
     // 1. Ubah IS_PREVIEW ke false saat deploy ke GitHub & Vercel.
     // 2. Tempel URL Web App Google Apps Script (.../exec) ke GAS_API_URL.
-    const IS_PREVIEW = false; // Set true untuk Canvas Preview dengan Data Dummy
+    const IS_PREVIEW = true; // Set true untuk Canvas Preview dengan Data Dummy
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz-lhLTYDlOR_HzQ8PCY0Pn9VNCwoM4Iy-EoOQAz-sbZvTSQV7oOLyvus4dVXrRXp6w/exec';  // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
     // =========================================================================
 
@@ -1538,7 +1632,9 @@
     let currentView = 'dashboard';
     let currentListCategory = 'Dalam Daerah';
     let galleryFilter = 'all';
-    let selectedMonth = '2027-01'; // Default bulan data referensi Excel
+    let selectedYear = '2027';      // Default tahun data referensi Excel
+    let selectedMonthOnly = '01';   // Default bulan (01 = Januari)
+    let selectedMonth = '2027-01';  // Gabungan otomatis tahun & bulan
     let miniCalDate = new Date(2027, 0, 1);
     let fullCalDate = new Date(2027, 0, 1);
     let selectedCalDateStr = '';
@@ -1717,15 +1813,17 @@
     function applyAppBranding() {
       const name = (appSettings.App_Name || DEFAULT_APP_SETTINGS.App_Name).trim();
       const subtitle = (appSettings.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle).trim();
-      const logoUrl = (appSettings.App_Logo_URL || '').trim();
-      const logoHtml = renderLogoMarkup(logoUrl, name);
+      const logoHtml = renderLogoMarkup(appSettings.App_Logo_URL, name);
 
-      document.title = `${name} — ${subtitle}`;
-
-      ['login-app-logo', 'sidebar-app-logo', 'mobile-app-logo', 'drawer-app-logo', 'pwa-banner-logo'].forEach(id => {
+      ['login-app-logo', 'sidebar-app-logo', 'mobile-app-logo', 'drawer-app-logo'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = logoHtml;
       });
+      // Banner PWA selalu mempertahankan logo ADPIM sebagai ikon aplikasi terinstal
+      const bannerLogoEl = document.getElementById('pwa-banner-logo');
+      if (bannerLogoEl && !bannerLogoEl.innerHTML.trim()) {
+        bannerLogoEl.innerHTML = `<svg class="w-full h-full"><use href="#logo-adpim"></use></svg>`;
+      }
 
       const setTxt = (id, val) => {
         const el = document.getElementById(id);
@@ -1737,20 +1835,15 @@
       setTxt('sidebar-app-subtitle', subtitle);
       setTxt('mobile-app-name', name);
       setTxt('drawer-app-name', name);
-      setTxt('pwa-banner-title', `Install ${name}`);
-
-      // Update Favicon jika logo custom dipasang
-      if (logoUrl) {
-        const fav = document.getElementById('pwa-favicon');
-        if (fav) fav.href = logoUrl;
-      }
+      setTxt('pwa-banner-title', 'Install ' + name);
+      document.title = `${name} — ${subtitle}`;
     }
 
     function toggleMobileDrawer(show) {
-      const el = document.getElementById('mobile-drawer');
-      if (!el) return;
-      el.classList.toggle('hidden', !show);
-      lucide.createIcons();
+      const drawer = document.getElementById('mobile-drawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden', !show);
+      if (show) lucide.createIcons();
     }
 
     function navigateFromDrawer(view) {
@@ -1758,58 +1851,234 @@
       navigateTo(view);
     }
 
-    function initPWA() {
-      // Dynamic SVG Icon (Lambang Provinsi Kalimantan Timur) for Manifest & Favicon
-      const svgIcon = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><path d="M120 8 C92 8 68 18 58 29 C52 44 40 50 26 54 C22 126 30 187 120 252 C210 187 218 126 214 54 C200 50 188 44 182 29 C172 18 148 8 120 8 Z" fill="#00A850" stroke="#0A0A0A" stroke-width="6"/><polygon points="120,14 125.5,27 140,27 128.5,35.5 133,49 120,40.5 107,49 111.5,35.5 100,27 114.5,27" fill="#FFE600" stroke="#0A0A0A" stroke-width="2.5"/><path d="M55 75 Q120 46 185 75 L172 100 Q120 75 68 100 Z" fill="#FFE600" stroke="#0A0A0A" stroke-width="3"/><path d="M120 92 L101 108 L101 155 L120 171 Z" fill="#F61313" stroke="#0A0A0A" stroke-width="2.5"/><path d="M120 92 L139 108 L139 155 L120 171 Z" fill="#FFE600" stroke="#0A0A0A" stroke-width="2.5"/><path d="M55 181 C44 182 42 197 53 203 C83 221 157 221 187 203 C198 197 196 182 185 181 C176 181 174 190 166 194 C140 207 100 207 74 194 C66 190 64 181 55 181 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/></svg>`
-      );
-      const faviconEl = document.getElementById('pwa-favicon');
-      if (faviconEl) faviconEl.href = `data:image/svg+xml,${svgIcon}`;
+    let pwaCustomSourceImg = null;
 
-      const manifestObj = {
-        name: 'SIPANDU GUBERNUR — Sistem Integrasi Pengendalian Alur Agenda dan Kegiatan Gubernur',
-        short_name: 'SIPANDU GUB',
-        start_url: '.',
+    function isAppInstalledStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true;
+    }
+
+    function buildAdpimSvgString() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <rect width="512" height="512" fill="#FFFFFF"/>
+        <rect x="280" y="176" width="82" height="22" rx="4" fill="#006A1E"/>
+        <path d="M 368 176 L 444 176 Q 456 176 456 188 L 456 198 L 368 198 Q 364 198 364 194 L 364 180 Q 364 176 368 176 Z" fill="#F5D000"/>
+        <text x="256" y="294" text-anchor="middle" fill="#0A0A0A" font-family="Arial Black, Helvetica, sans-serif" font-size="112" font-weight="900" letter-spacing="2">ADPIM</text>
+        <text x="256" y="330" text-anchor="middle" fill="#646464" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" letter-spacing="0.2">BIRO ADMINISTRASI PIMPINAN SETDA KALTIM</text>
+      </svg>`;
+    }
+
+    function renderAdpimPngDataUrl(size) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+
+        if (pwaCustomSourceImg) {
+          // Beri padding 12% agar teks ADPIM tidak terpotong oleh bentuk lingkaran/maskable Android
+          const pad = Math.round(size * 0.12);
+          const drawSize = size - pad * 2;
+          ctx.drawImage(pwaCustomSourceImg, pad, pad, drawSize, drawSize);
+          resolve(canvas.toDataURL('image/png'));
+          return;
+        }
+
+        const svgBlob = new Blob([buildAdpimSvgString()], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, size, size);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve('');
+        };
+        img.src = url;
+      });
+    }
+
+    function handlePwaSourceIconSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          pwaCustomSourceImg = img;
+          const prevBox = document.getElementById('pwa-icon-preview-box');
+          if (prevBox) {
+            prevBox.innerHTML = `<img src="${e.target.result}" alt="Preview Ikon ADPIM" class="w-full h-full object-contain p-1">`;
+          }
+          showToast('File logo ADPIM siap! Klik tombol icon-192.png & icon-512.png untuk mengunduh.', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function downloadGeneratedPwaIcon(size) {
+      const dataUrl = await renderAdpimPngDataUrl(size);
+      if (!dataUrl) {
+        showToast('Gagal membuat gambar PNG.', 'error');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `icon-${size}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Berhasil mengunduh icon-${size}.png (latar putih + safe zone Android).`, 'success');
+    }
+
+    function downloadPwaManifestFile() {
+      const appName = (appSettings.App_Name || DEFAULT_APP_SETTINGS.App_Name).trim();
+      const shortName = appName.length > 12 ? 'SIPANDU GUB' : appName;
+      const manifestJson = {
+        id: '/',
+        name: appName,
+        short_name: shortName,
+        description: appSettings.App_Subtitle || DEFAULT_APP_SETTINGS.App_Subtitle,
+        start_url: '/',
+        scope: '/',
         display: 'standalone',
-        background_color: '#F4F7F6',
+        orientation: 'portrait-primary',
+        background_color: '#FFFFFF',
         theme_color: '#2E7D4F',
         icons: [
-          { src: `data:image/svg+xml,${svgIcon}`, sizes: '192x192', type: 'image/svg+xml' },
-          { src: `data:image/svg+xml,${svgIcon}`, sizes: '512x512', type: 'image/svg+xml' }
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       };
-      const manifestEl = document.getElementById('pwa-manifest');
-      if (manifestEl) {
-        manifestEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      const blob = new Blob([JSON.stringify(manifestJson, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'manifest.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Berhasil mengunduh manifest.json untuk GitHub/Vercel.', 'success');
+    }
+
+    function downloadPwaServiceWorkerFile() {
+      const swContent = `const CACHE_NAME = 'sipandu-gubernur-v2';
+const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html')))
+  );
+});
+`;
+      const blob = new Blob([swContent], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sw.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Berhasil mengunduh sw.js untuk GitHub/Vercel.', 'success');
+    }
+
+    function initPWA() {
+      const installed = isAppInstalledStandalone();
+      const modeBadge = document.getElementById('pwa-mode-badge');
+      if (modeBadge) {
+        modeBadge.textContent = installed ? 'Terinstal (Standalone)' : 'Mode Browser';
+        modeBadge.className = installed
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-gray-600';
       }
 
-      // Register Service Worker via Blob URL
-      if ('serviceWorker' in navigator) {
-        try {
-          const swCode = `
-            const CACHE_NAME = 'sipandu-gubernur-pwa-v1';
-            self.addEventListener('install', (e) => self.skipWaiting());
-            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', (e) => {
-              e.respondWith(
-                fetch(e.request).catch(() => caches.match(e.request).then(r => r || new Response('Offline Mode — SIPANDU GUBERNUR', { headers: { 'Content-Type': 'text/plain' } })))
-              );
-            });
-          `;
-          const blob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(blob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (err) {
-          // Ignore sandboxed SW registration errors
+      // Jika dibuka sebagai aplikasi terinstal, tampilkan splash screen logo ADPIM singkat & sembunyikan banner install
+      if (installed) {
+        document.body.classList.add('pwa-standalone');
+        const banner = document.getElementById('pwa-install-banner');
+        if (banner) banner.classList.add('hidden');
+        const splash = document.getElementById('pwa-splash');
+        if (splash) {
+          splash.classList.remove('hidden');
+          setTimeout(() => {
+            splash.style.opacity = '0';
+            setTimeout(() => splash.classList.add('hidden'), 320);
+          }, 650);
         }
       }
 
-      // Listen for PWA Install Prompt
+      const isStaticHost = !IS_PREVIEW &&
+        (location.protocol === 'https:' || location.hostname === 'localhost') &&
+        !location.hostname.includes('googleusercontent.com') &&
+        !location.hostname.includes('script.google.com');
+
+      if (isStaticHost) {
+        // MODE DEPLOY GITHUB / VERCEL:
+        // Biarkan <link rel="manifest" href="./manifest.json"> statis dan registrasi ./sw.js asli
+        // agar Android Chrome menginstal WebAPK penuh TANPA tanda logo browser!
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        }
+      } else {
+        // MODE PREVIEW / SANDBOX: Buat favicon PNG ADPIM sementara agar tetap rapi di preview
+        renderAdpimPngDataUrl(192).then((pngUrl) => {
+          if (!pngUrl) return;
+          const fav = document.getElementById('pwa-favicon');
+          const apple = document.getElementById('pwa-apple-icon');
+          if (fav) fav.href = pngUrl;
+          if (apple) apple.href = pngUrl;
+        });
+      }
+
+      // Tangkap event Install PWA resmi (hanya muncul jika belum terinstal)
       window.addEventListener('beforeinstallprompt', (e) => {
+        if (isAppInstalledStandalone()) return;
         e.preventDefault();
         deferredPrompt = e;
         const banner = document.getElementById('pwa-install-banner');
         if (banner) banner.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        const banner = document.getElementById('pwa-install-banner');
+        if (banner) banner.classList.add('hidden');
+        showToast('SIPANDU GUBERNUR berhasil diinstal ke perangkat!', 'success');
       });
 
       const btnInstall = document.getElementById('btn-pwa-install');
@@ -1957,11 +2226,6 @@
       if (mPeg) { mPeg.classList.toggle('hidden', !isAdmin); mPeg.classList.toggle('flex', isAdmin); }
       if (mMas) { mMas.classList.toggle('hidden', !isAdmin); mMas.classList.toggle('flex', isAdmin); }
 
-      const btnAddTop = document.getElementById('btn-add-topbar');
-      if (btnAddTop) {
-        btnAddTop.classList.add('hidden');
-        btnAddTop.classList.toggle('sm:inline-flex', canEdit);
-      }
       const btnAddList = document.getElementById('btn-add-in-list');
       if (btnAddList) {
         btnAddList.classList.toggle('hidden', !canEdit);
@@ -2030,57 +2294,117 @@
       lucide.createIcons();
     }
 
-    // ==================== GLOBAL MONTH FILTER ====================
+    // ==================== GLOBAL MONTH & YEAR FILTER ====================
+    const NAMA_BULAN_LIST = [
+      { value: '01', label: 'Januari' },
+      { value: '02', label: 'Februari' },
+      { value: '03', label: 'Maret' },
+      { value: '04', label: 'April' },
+      { value: '05', label: 'Mei' },
+      { value: '06', label: 'Juni' },
+      { value: '07', label: 'Juli' },
+      { value: '08', label: 'Agustus' },
+      { value: '09', label: 'September' },
+      { value: '10', label: 'Oktober' },
+      { value: '11', label: 'November' },
+      { value: '12', label: 'Desember' }
+    ];
+
+    function syncSelectedMonthKey() {
+      if (selectedYear === 'ALL' && selectedMonthOnly === 'ALL') {
+        selectedMonth = 'ALL';
+      } else if (selectedMonthOnly === 'ALL') {
+        selectedMonth = `${selectedYear}-ALL`;
+      } else if (selectedYear === 'ALL') {
+        selectedMonth = `ALL-${selectedMonthOnly}`;
+      } else {
+        selectedMonth = `${selectedYear}-${selectedMonthOnly}`;
+      }
+    }
+
     function formatMonthLabel(ym) {
-      if (!ym || ym === 'ALL') return 'Semua Bulan';
-      const [y, m] = ym.split('-').map(Number);
-      const d = new Date(y, m - 1, 1);
-      return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      if (!ym || ym === 'ALL') return 'Semua Periode';
+      const [y, m] = String(ym).split('-');
+      if (m === 'ALL') return `Tahun ${y}`;
+      const bulanObj = NAMA_BULAN_LIST.find(b => b.value === m);
+      const namaBulan = bulanObj ? bulanObj.label : m;
+      if (y === 'ALL') return `${namaBulan} (Semua Tahun)`;
+      return `${namaBulan} ${y}`;
     }
 
     function populateMonthFilter() {
-      const select = document.getElementById('global-month-filter');
-      if (!select) return;
+      const monthSelect = document.getElementById('global-month-filter');
+      const yearSelect = document.getElementById('global-year-filter');
+      if (!monthSelect && !yearSelect) return;
 
-      const monthSet = new Set();
+      // Isi dropdown Bulan saja (Januari - Desember + Semua Bulan)
+      if (monthSelect) {
+        monthSelect.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+          NAMA_BULAN_LIST.map(b => `<option value="${b.value}">${b.label}</option>`).join('');
+        monthSelect.value = selectedMonthOnly;
+      }
+
+      // Isi dropdown Tahun (tahun aktif -1 s.d. +1 serta seluruh tahun yang ada pada data agenda)
+      const yearSet = new Set();
       const now = new Date();
-      for (let offset = -2; offset <= 1; offset++) {
-        const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-        monthSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      for (let offset = -1; offset <= 1; offset++) {
+        yearSet.add(String(now.getFullYear() + offset));
       }
       agendaData.forEach(a => {
-        if (a.Tanggal && a.Tanggal.length >= 7) {
-          monthSet.add(a.Tanggal.substring(0, 7));
+        if (a.Tanggal && /^\d{4}/.test(String(a.Tanggal))) {
+          yearSet.add(String(a.Tanggal).substring(0, 4));
         }
       });
 
-      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-      if (selectedMonth !== 'ALL' && !monthSet.has(selectedMonth)) {
-        selectedMonth = sortedMonths[0] || 'ALL';
+      const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+      if (selectedYear !== 'ALL' && !yearSet.has(selectedYear)) {
+        selectedYear = sortedYears[0] || 'ALL';
       }
 
-      select.innerHTML = `<option value="ALL">Semua Bulan</option>` +
-        sortedMonths.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join('');
-      select.value = selectedMonth;
+      if (yearSelect) {
+        yearSelect.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+          sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+        yearSelect.value = selectedYear;
+      }
+
+      syncSelectedMonthKey();
     }
 
     function handleGlobalMonthChange(val) {
-      selectedMonth = val;
-      if (val !== 'ALL') {
-        const [y, m] = val.split('-').map(Number);
-        miniCalDate = new Date(y, m - 1, 1);
-        fullCalDate = new Date(y, m - 1, 1);
+      selectedMonthOnly = val || 'ALL';
+      applyGlobalPeriodChange();
+    }
+
+    function handleGlobalYearChange(val) {
+      selectedYear = val || 'ALL';
+      applyGlobalPeriodChange();
+    }
+
+    function applyGlobalPeriodChange() {
+      syncSelectedMonthKey();
+      if (selectedYear !== 'ALL' || selectedMonthOnly !== 'ALL') {
+        const targetYear = selectedYear !== 'ALL' ? Number(selectedYear) : miniCalDate.getFullYear();
+        const targetMonthIdx = selectedMonthOnly !== 'ALL' ? Number(selectedMonthOnly) - 1 : miniCalDate.getMonth();
+        miniCalDate = new Date(targetYear, targetMonthIdx, 1);
+        fullCalDate = new Date(targetYear, targetMonthIdx, 1);
         selectedCalDateStr = '';
         const detailBox = document.getElementById('cal-day-detail');
         if (detailBox) detailBox.classList.add('hidden');
       }
       renderAllViews();
-      showToast(`Menampilkan agenda: ${formatMonthLabel(val)}`, 'info');
+      showToast(`Menampilkan agenda: ${formatMonthLabel(selectedMonth)}`, 'info');
     }
 
     function getMonthlyAgendas() {
-      if (selectedMonth === 'ALL') return agendaData;
-      return agendaData.filter(a => a.Tanggal && a.Tanggal.startsWith(selectedMonth));
+      return agendaData.filter(a => {
+        if (!a.Tanggal) return selectedYear === 'ALL' && selectedMonthOnly === 'ALL';
+        const parts = String(a.Tanggal).split('-');
+        const y = parts[0] || '';
+        const m = parts[1] || '';
+        if (selectedYear !== 'ALL' && y !== selectedYear) return false;
+        if (selectedMonthOnly !== 'ALL' && m !== selectedMonthOnly) return false;
+        return true;
+      });
     }
 
     // ==================== NAVIGATION ====================
@@ -2645,90 +2969,105 @@
       grid.innerHTML = list.length ? list.map(a => {
         const hasPhoto = !!(a.URL_Foto_Dokumentasi && a.URL_Foto_Dokumentasi.trim() !== '');
         return `
-          <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden flex flex-col">
-            <div class="h-44 bg-slate-100 relative overflow-hidden flex items-center justify-center">
+          <div class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden flex flex-col hover:shadow-md transition">
+            <div class="relative h-44 bg-slate-100 overflow-hidden">
               ${hasPhoto ? `
-                <img src="${escapeHtml(a.URL_Foto_Dokumentasi)}" alt="${escapeHtml(a.Nama_Kegiatan)}" onclick="openPhotoModal('${escapeHtml(a.URL_Foto_Dokumentasi)}', '${escapeHtml(a.Nama_Kegiatan)}')" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x400/E2E8F0/64748B?text=Foto+Tidak+Tersedia'">
+                <img src="${escapeHtml(a.URL_Foto_Dokumentasi)}" alt="${escapeHtml(a.Nama_Kegiatan)}"
+                  onclick="openPhotoModal('${escapeHtml(a.URL_Foto_Dokumentasi)}', '${escapeHtml(a.Nama_Kegiatan)}')"
+                  class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300"
+                  onerror="this.src='https://placehold.co/600x400/E2E8F0/64748B?text=Foto+Tidak+Tersedia'">
               ` : `
-                <div class="text-center p-4 text-gray-400">
-                  <i data-lucide="image-off" class="w-8 h-8 mx-auto mb-1.5 opacity-60"></i>
-                  <p class="text-[11px] font-medium">Belum ada foto</p>
+                <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-1.5 bg-gradient-to-br from-slate-50 to-slate-100">
+                  <i data-lucide="image-off" class="w-8 h-8 text-slate-300"></i>
+                  <span class="text-[11px] font-medium">Belum ada dokumentasi</span>
                 </div>
               `}
-              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-500 text-white' : 'bg-[#2E7D4F] text-white'}">${a.Kategori_Lokasi}</span>
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${a.Kategori_Lokasi === 'Luar Daerah' ? 'bg-amber-500 text-white' : 'bg-[#2E7D4F] text-white'}">${escapeHtml(a.Kategori_Lokasi)}</span>
             </div>
-            <div class="p-4 flex-1 flex flex-col justify-between">
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
               <div>
-                <div class="text-[11px] font-semibold text-gray-400">${formatDateShort(a.Tanggal)} &bull; ${formatWaktuDisplay(a.Waktu)}</div>
-                <h4 class="text-xs font-bold text-gray-900 mt-1 line-clamp-2">${escapeHtml(a.Nama_Kegiatan)}</h4>
-                <p class="text-[11px] text-gray-500 mt-1 truncate">${escapeHtml(a.Tempat_Kegiatan)}${a.Staff_Petugas ? ' • ' + escapeHtml(a.Staff_Petugas) : ''}</p>
+                <div class="text-[11px] font-semibold text-[#2E7D4F]">${formatDateShort(a.Tanggal)} &bull; ${escapeHtml(formatWaktuDisplay(a.Waktu))}</div>
+                <h4 class="text-sm font-bold text-gray-900 mt-0.5 line-clamp-2">${escapeHtml(a.Nama_Kegiatan)}</h4>
+                <p class="text-[11px] text-gray-500 mt-1 truncate">${escapeHtml(a.Tempat_Kegiatan || '-')}</p>
               </div>
-              <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-[10px] font-bold ${hasPhoto ? 'text-emerald-600' : 'text-rose-500'}">${hasPhoto ? 'Terdokumentasi' : 'Perlu Upload Foto'}</span>
-                ${canEdit ? `<button onclick="openAgendaModal('${a.ID_Agenda}')" class="px-2.5 py-1 rounded-lg bg-[#E8F5EE] hover:bg-[#2E7D4F] text-[#2E7D4F] hover:text-white text-[11px] font-semibold transition">${hasPhoto ? 'Ganti Foto' : 'Upload Foto'}</button>` : ''}
+              <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hasPhoto ? 'bg-cyan-50 text-cyan-700' : 'bg-amber-50 text-amber-700'}">
+                  ${hasPhoto ? 'Terdokumentasi' : 'Perlu Upload'}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${hasPhoto ? `<button onclick="openPhotoModal('${escapeHtml(a.URL_Foto_Dokumentasi)}', '${escapeHtml(a.Nama_Kegiatan)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-gray-700 text-[11px] font-semibold transition">Lihat</button>` : ''}
+                  ${canEdit ? `<button onclick="openAgendaModal('${a.ID_Agenda}')" class="px-2.5 py-1 rounded-lg bg-[#E8F5EE] hover:bg-[#2E7D4F] text-[#2E7D4F] hover:text-white text-[11px] font-semibold transition">${hasPhoto ? 'Ganti' : 'Unggah'}</button>` : ''}
+                </div>
               </div>
             </div>
           </div>
         `;
-      }).join('') : '<div class="col-span-full bg-white rounded-2xl p-10 text-center text-xs text-gray-400">Tidak ada data dokumentasi untuk filter dan periode ini.</div>';
+      }).join('') : '<div class="col-span-full py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-slate-100">Tidak ada kegiatan pada filter dokumentasi ini.</div>';
 
       lucide.createIcons();
     }
 
-    // ==================== LAPORAN TERPISAH (LIHAT & UNDUH PDF) ====================
+    // ==================== LAPORAN (REKAPITULASI TERPISAH, PDF & EXCEL) ====================
     function switchReportTab(tab) {
-      activeReportTab = tab;
-      const sheetKeg = document.getElementById('report-sheet-kegiatan');
-      const sheetPeg = document.getElementById('report-sheet-pegawai');
-      const tabKeg = document.getElementById('rep-tab-kegiatan');
-      const tabPeg = document.getElementById('rep-tab-pegawai');
+      activeReportTab = tab === 'pegawai' ? 'pegawai' : 'kegiatan';
+      const isKegiatan = activeReportTab === 'kegiatan';
 
-      if (sheetKeg) sheetKeg.classList.toggle('hidden', tab !== 'kegiatan');
-      if (sheetPeg) sheetPeg.classList.toggle('hidden', tab !== 'pegawai');
+      const sheetKegiatan = document.getElementById('report-sheet-kegiatan');
+      const sheetPegawai = document.getElementById('report-sheet-pegawai');
+      if (sheetKegiatan) sheetKegiatan.classList.toggle('hidden', !isKegiatan);
+      if (sheetPegawai) sheetPegawai.classList.toggle('hidden', isKegiatan);
 
-      if (tabKeg) {
-        tabKeg.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-          tab === 'kegiatan' ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
+      const tabKegiatan = document.getElementById('rep-tab-kegiatan');
+      const tabPegawai = document.getElementById('rep-tab-pegawai');
+      if (tabKegiatan) {
+        tabKegiatan.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+          isKegiatan ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
         }`;
       }
-      if (tabPeg) {
-        tabPeg.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-          tab === 'pegawai' ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
+      if (tabPegawai) {
+        tabPegawai.className = `px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+          !isKegiatan ? 'bg-[#2E7D4F] text-white shadow-sm' : 'bg-[#F1F5F4] text-gray-600 hover:bg-slate-200'
         }`;
       }
+
       lucide.createIcons();
     }
 
     function getPegawaiRecapData(monthly) {
-      const recapMap = new Map();
+      const map = new Map();
 
-      // Masukkan seluruh data dari Master Pegawai
+      // Masukkan seluruh pegawai dari Master Pegawai agar tetap terdata walau 0 tugas
       pegawaiData.forEach(p => {
-        const key = String(p.Nama_Pegawai || '').trim().toLowerCase();
-        if (!key) return;
-        recapMap.set(key, {
-          nama: p.Nama_Pegawai,
-          nip: p.NIP || '-',
-          jabatan: p.Jabatan || '',
-          dalam: 0,
-          luar: 0,
-          total: 0,
-          kegiatan: []
-        });
+        const nama = String(p.Nama_Pegawai || '').trim();
+        if (!nama) return;
+        const key = nama.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            nama: nama,
+            nip: String(p.NIP || '-').trim() || '-',
+            jabatan: String(p.Jabatan || '').trim(),
+            dalam: 0,
+            luar: 0,
+            total: 0,
+            kegiatan: []
+          });
+        }
       });
 
-      // Hitung penugasan & kumpulkan rincian agenda dari periode aktif
-      monthly.forEach(a => {
+      // Hitung penugasan dari daftar agenda pada periode aktif
+      (monthly || []).forEach(a => {
         if (!a.Staff_Petugas) return;
-        const staffNames = String(a.Staff_Petugas).split(',').map(s => s.trim()).filter(Boolean);
-        const isLuar = a.Kategori_Lokasi === 'Luar Daerah';
+        const uniqueNames = new Set();
+        String(a.Staff_Petugas).split(',').forEach(rawName => {
+          const clean = rawName.trim();
+          if (!clean) return;
+          const key = clean.toLowerCase();
+          if (uniqueNames.has(key)) return;
+          uniqueNames.add(key);
 
-        staffNames.forEach(rawName => {
-          const cleanName = rawName.split('—')[0].trim();
-          const key = cleanName.toLowerCase();
-          if (!recapMap.has(key)) {
-            recapMap.set(key, {
-              nama: cleanName,
+          if (!map.has(key)) {
+            map.set(key, {
+              nama: clean,
               nip: '-',
               jabatan: '',
               dalam: 0,
@@ -2737,12 +3076,15 @@
               kegiatan: []
             });
           }
-          const rec = recapMap.get(key);
-          if (isLuar) rec.luar += 1;
-          else rec.dalam += 1;
+
+          const rec = map.get(key);
+          if (a.Kategori_Lokasi === 'Luar Daerah') {
+            rec.luar += 1;
+          } else {
+            rec.dalam += 1;
+          }
           rec.total += 1;
           rec.kegiatan.push({
-            ID_Agenda: a.ID_Agenda || '',
             Tanggal: a.Tanggal || '',
             Waktu: a.Waktu || '',
             Kategori_Lokasi: a.Kategori_Lokasi || 'Dalam Daerah',
@@ -2755,16 +3097,16 @@
         });
       });
 
-      // Urutkan kegiatan per pegawai berdasarkan Tanggal & Waktu
-      recapMap.forEach(rec => {
-        rec.kegiatan.sort((a, b) => {
-          const cmp = (a.Tanggal || '').localeCompare(b.Tanggal || '');
+      const list = Array.from(map.values());
+      list.forEach(rec => {
+        rec.kegiatan.sort((x, y) => {
+          const cmp = (x.Tanggal || '').localeCompare(y.Tanggal || '');
           if (cmp !== 0) return cmp;
-          return (a.Waktu || '').localeCompare(b.Waktu || '');
+          return (x.Waktu || '').localeCompare(y.Waktu || '');
         });
       });
 
-      return Array.from(recapMap.values()).sort((a, b) => {
+      return list.sort((a, b) => {
         if (b.total !== a.total) return b.total - a.total;
         return a.nama.localeCompare(b.nama);
       });
@@ -3961,8 +4303,12 @@
         document.getElementById('f-kategori').value = defaultCategory || 'Dalam Daerah';
 
         const today = new Date();
-        const fallbackDate = defaultDate ||
-          (selectedMonth !== 'ALL' ? `${selectedMonth}-01` : `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+        const fbYear = selectedYear !== 'ALL' ? selectedYear : String(today.getFullYear());
+        const fbMonth = selectedMonthOnly !== 'ALL' ? selectedMonthOnly : String(today.getMonth() + 1).padStart(2, '0');
+        const fbDay = (fbYear === String(today.getFullYear()) && fbMonth === String(today.getMonth() + 1).padStart(2, '0'))
+          ? String(today.getDate()).padStart(2, '0')
+          : '01';
+        const fallbackDate = defaultDate || `${fbYear}-${fbMonth}-${fbDay}`;
         document.getElementById('f-tanggal').value = fallbackDate;
         document.getElementById('f-jam').value = '09';
         document.getElementById('f-menit').value = '00';
